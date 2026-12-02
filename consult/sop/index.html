@@ -222,6 +222,7 @@ function build(type,keys){
 }
 
 /* ---------- 狀態 ---------- */
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let me=null, ok=false, D={manuals:[],brands:[],audits:[]}, M=null, dirty=false, flash='', flashBad=false, armed=null, busy=false, nf={type:'通用',keys:BASE.map(s=>s[0])};
 function say(t,bad){flash=t;flashBad=!!bad;$('#flash').innerHTML=t?`<div class="msg ${bad?'bad':''}">${esc(t)}</div>`:''}
 async function q(p,what){const r=await p; if(r.error){say((what||'存檔')+'失敗：'+r.error.message+'。請重新整理後再試一次，還是不行就把這段訊息傳給 Claude。',true); throw r.error} return r.data}
@@ -263,11 +264,12 @@ function render(){
 function tabs(r){ const on=k=>k?'on':''; return `<nav class="tabs noprint" aria-label="分頁"><a href="#" class="${on(!r.new&&!r.audit&&!r.m)}">SOP 手冊</a><a href="#audit" class="${on(r.audit)}">督導總覽</a><a href="#new" class="${on(r.new)}">＋ 新增手冊</a></nav>` }
 
 function vHome(){
-  const ms=D.manuals, dl=ms.filter(m=>m.status==='已交付').length;
+  const ms=D.manuals.filter(m=>!m.board_hidden_at), HM=D.manuals.filter(m=>m.board_hidden_at), dl=ms.filter(m=>m.status==='已交付').length;
   const st=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
   let h=`<div class="stats">${st(ms.length,'本手冊')}${st(dl,'已交付門市')}${st(ms.filter(m=>m.status!=='已交付').length,'草稿')}${st(ms.reduce((s,m)=>s+nAudit(m),0),'稽核點（全部手冊）')}</div>`;
-  if(!ms.length) return h+`<div class="card"><h2>還沒有 SOP 手冊</h2><p class="sub">選業態，系統會產出開店、備料、出餐、外場、收銀、清潔、食安、收店、客訴九大章節，之後可以逐條修改。</p><div class="row"><a class="btn pri" href="#new">＋ 新增第一本手冊</a></div></div>`;
-  return h+`<div class="card"><div class="scroll"><table><thead><tr><th>手冊</th><th>業態</th><th>客戶／品牌</th><th class="n">步驟</th><th class="n">稽核點</th><th>狀態</th><th>更新</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><a href="#m=${m.id}">${esc(m.title)}</a></td><td>${esc(m.biz_type)}</td><td>${esc(m.client_name||'')}${m.brand_id?`<div class="note">BOM 品牌：${esc(brandName(m.brand_id)||m.brand_id)}</div>`:''}</td><td class="n">${nSteps(m)}</td><td class="n">${nAudit(m)}</td><td><span class="pill ${m.status==='已交付'?'good':'mute'}">${esc(m.status)}${m.status==='已交付'?' v'+m.version:''}</span></td><td>${esc(String(m.updated_at||'').slice(0,10))}</td><td><a class="btn" href="#m=${m.id}">編輯</a></td></tr>`).join('')}</tbody></table></div></div>`;
+  const hh=K.hist(HM,{table:'sop_manuals',name:m=>m.title,sub:m=>m.client_name||m.biz_type,href:m=>'#m='+m.id});
+  if(!ms.length) return h+(HM.length?hh:'')+`<div class="card"><h2>還沒有 SOP 手冊</h2><p class="sub">選業態，系統會產出開店、備料、出餐、外場、收銀、清潔、食安、收店、客訴九大章節，之後可以逐條修改。</p><div class="row"><a class="btn pri" href="#new">＋ 新增第一本手冊</a></div></div>`;
+  return h+`<div class="card"><div class="scroll"><table><thead><tr><th>手冊</th><th>業態</th><th>客戶／品牌</th><th class="n">步驟</th><th class="n">稽核點</th><th>狀態</th><th>更新</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td><a href="#m=${m.id}">${esc(m.title)}</a>${K.tag(m.title)||K.tag(m.client_name)}</td><td>${esc(m.biz_type)}</td><td>${esc(m.client_name||'')}${m.brand_id?`<div class="note">BOM 品牌：${esc(brandName(m.brand_id)||m.brand_id)}</div>`:''}</td><td class="n">${nSteps(m)}</td><td class="n">${nAudit(m)}</td><td><span class="pill ${m.status==='已交付'?'good':'mute'}">${esc(m.status)}${m.status==='已交付'?' v'+m.version:''}</span></td><td>${esc(String(m.updated_at||'').slice(0,10))}</td><td style="white-space:nowrap"><a class="btn" href="#m=${m.id}">編輯</a> ${K.hide('sop_manuals',m.id,m.title)}</td></tr>`).join('')}</tbody></table></div>${hh}</div>`;
 }
 
 function vNew(){
@@ -420,6 +422,6 @@ sbc.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT') load() 
 load();
 </script>
 <script src="../kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'sop',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'sop',sb:sbc,hist:(t,id,v)=>{const r=D.manuals.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>

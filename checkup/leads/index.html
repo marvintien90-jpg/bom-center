@@ -93,6 +93,7 @@ function chStats(){const g={};for(const l of leads){const k=chName(l.source);con
   const rows=Object.entries(g).sort((a,b)=>b[1].n-a[1].n);if(!rows.length)return '';
   return '<div class="card"><h2>來源成效</h2><p class="sub">每個平台帶來幾筆名單、聯絡到幾位、成交幾位。成交率高的平台，下次多放一點力氣。</p><div class="scroll"><table class="chtbl"><thead><tr><th>來源</th><th class="num">名單</th><th class="num">已聯絡</th><th class="num">已預約</th><th class="num">成交</th><th class="num">成交率</th><th class="num">平均分</th></tr></thead><tbody>'
    +rows.map(([k,x])=>'<tr><td>'+esc(k)+'</td><td class="num">'+x.n+'</td><td class="num">'+x.c+'</td><td class="num">'+x.b+'</td><td class="num">'+x.w+'</td><td class="num">'+Math.round(x.w/x.n*100)+'%</td><td class="num">'+Math.round(x.sum/x.n)+'</td></tr>').join('')+'</tbody></table></div></div>'}
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let leads=[], tab='open', conv={}; const briefs={}; const COACH=new URL('../../consult/coach/',location.href).href;
 const focusId=Number(new URLSearchParams(location.search).get('id'))||null; let focused=false;
 function toast(t){if(window.Kit){Kit.toast(t,/失敗/.test(t)?'bad':'ok');return}const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)}
@@ -157,8 +158,8 @@ async function loadBrief(el){
 }
 function render(){
   const now=new Date(), m0=new Date(now.getFullYear(),now.getMonth(),1);
-  const month=leads.filter(l=>new Date(l.created_at)>=m0).length, todo=leads.filter(l=>l.status==='新名單').length, won=leads.filter(l=>l.status==='已成交').length;
-  const list=leads.filter(l=>tab==='all'||OPEN.includes(l.status));
+  const month=leads.filter(l=>new Date(l.created_at)>=m0).length, todo=leads.filter(l=>l.status==='新名單'&&!l.board_hidden_at).length, won=leads.filter(l=>l.status==='已成交').length;
+  const list=leads.filter(l=>!l.board_hidden_at&&(tab==='all'||OPEN.includes(l.status)));
   let h=`<div class="card"><h2>分享健檢</h2><p class="sub">點一下就複製該平台專用連結，貼到貼文、個人檔案或官網按鈕。名單會自動標出是從哪個平台來的，下面的「來源成效」會分開統計。</p>
     <div class="share">${CH.map(([s,n])=>`<button data-copy="${s}">${n}</button>`).join('')}</div></div>
     <div class="stats"><div class="stat"><span class="note">待聯絡</span><b>${todo}</b></div><div class="stat"><span class="note">本月名單</span><b>${month}</b></div><div class="stat"><span class="note">已成交</span><b>${won}</b></div></div>
@@ -167,8 +168,8 @@ function render(){
   if(!list.length) h+=`<div class="empty">${leads.length?'沒有待處理的名單。':'還沒有名單。先用上面的按鈕把健檢分享出去。'}</div>`;
   for(const l of list){
     const w=weak(l.scores), d=new Date(l.created_at);
-    h+=`<div class="lead ${l.status==='新名單'?'new':''}${l.id===focusId?' focus':''}" data-id="${l.id}" id="lead-${l.id}">
-      <div class="lead-top"><h3>${esc(l.brand||'（未填品牌）')}｜${esc(l.contact_name)}</h3><span class="note">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}・${chName(l.source)}</span></div>
+    h+=`<div class="lead kit-hw ${l.status==='新名單'?'new':''}${l.id===focusId?' focus':''}" data-id="${l.id}" id="lead-${l.id}">${K.hide('checkup_leads',l.id,l.brand||l.contact_name)}
+      <div class="lead-top" style="padding-right:30px"><h3>${esc(l.brand||'（未填品牌）')}｜${esc(l.contact_name)}${K.tag(l.brand)||K.tag(l.contact_name)}</h3><span class="note">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}・${chName(l.source)}</span></div>
       <div class="row" style="margin-top:4px"><span class="score">${l.total??'-'}</span><span class="note">分</span>${w.map(([n,s])=>`<span class="pill ${lv(s)}">${n} ${s}</span>`).join('')}${due(l)}${l.pref?`<span class="pill">方便：${esc(l.pref)}</span>`:''}${l.topic?`<span class="pill">想先解決：${esc(l.topic)}</span>`:''}${l.biz_type?`<span class="note">${esc(l.biz_type)}${l.stores?'・'+l.stores+' 店':''}</span>`:''}</div>
       <div class="contact">${l.phone?`<a class="btn" href="tel:${esc(l.phone)}">📞 ${esc(l.phone)}</a>`:''}${l.line_id?`<button data-line="${esc(l.line_id)}">LINE ${esc(l.line_id)}</button>`:''}${l.email?`<a class="btn" href="mailto:${esc(l.email)}">${esc(l.email)}</a>`:''}${conv[l.id]?`<a class="btn" href="${COACH}#c=${conv[l.id]}">看輔導客戶 →</a>`:l.status!=='不需要'?`<a class="btn pri" href="${COACH}#new&lead=${l.id}" title="建立營運輔導客戶，名稱與聯絡方式自動帶入">轉成輔導客戶 →</a>`:''}</div>
       <div class="edit"><select data-status aria-label="狀態">${STATUS.map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><textarea data-note placeholder="備註（離開欄位自動儲存）" aria-label="備註">${esc(l.note||'')}</textarea></div>
@@ -177,6 +178,7 @@ function render(){
       ${detail(l)}</details>
     </div>`;
   }
+  h+=K.hist(leads.filter(l=>l.board_hidden_at),{table:'checkup_leads',name:l=>(l.brand||'（未填品牌）')+'｜'+(l.contact_name||''),sub:l=>l.status});
   $('#app').innerHTML=h;
   document.querySelectorAll('details[data-brief][open]').forEach(loadBrief);
   if(focusId&&!focused){const el=document.getElementById('lead-'+focusId);if(el){focused=true;el.scrollIntoView({block:'start'})}}
@@ -207,6 +209,6 @@ $('#out').onclick=async()=>{await sbc.auth.signOut();login()};
 load();
 </script>
 <script src="../../consult/kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'leads',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'leads',sb:sbc,hist:(t,id,v)=>{const r=leads.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>

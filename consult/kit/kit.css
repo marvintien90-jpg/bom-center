@@ -171,3 +171,38 @@
 .kit-dlg .kg-r button{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;cursor:pointer}
 .kit-dlg .kg-ok{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important;font-weight:600}
 @media print{.kit-nav,.kit-drawer,.kit-scrim{display:none!important}}
+
+/* ---- 歷史紀錄（收起／放回）＋示範・測試標記 ---- */
+.kit-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;vertical-align:middle;white-space:nowrap}
+.kit-tag.d{background:#eef0ff;color:#4b4fb3}.kit-tag.t{background:#fff1e6;color:#b4520a}
+@media (prefers-color-scheme: dark){.kit-tag.d{background:#2b2d52;color:#c3c6ff}.kit-tag.t{background:#4a2a12;color:#ffc89a}}
+.kit-hw{position:relative}.kit-hw>a,.kit-hw>button:not(.kit-hide){padding-right:38px}
+.kit-hide{width:26px;height:26px;min-height:0!important;padding:0!important;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mute,#888);font-size:14px;line-height:1;cursor:pointer;opacity:.6}
+.kit-hw>.kit-hide{position:absolute!important;top:8px;right:8px;margin:0;z-index:2}
+.kit-hide:hover,.kit-hide:focus-visible{opacity:1;background:var(--field,#f3f3f3);border-color:var(--line,#ddd);color:var(--fg,#222)}
+.kit-hist{margin:14px 0;border-top:1px dashed var(--line,#ddd);padding-top:10px;font-size:13px}
+.kit-hist summary{cursor:pointer;color:var(--mute,#777);list-style:none}.kit-hist summary::-webkit-details-marker{display:none}
+.kit-hist summary::before{content:'▸ '}.kit-hist[open] summary::before{content:'▾ '}
+.kit-hist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.kit-hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--field,#f5f5f5);border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 10px}
+.kit-hist li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kit-hist li small{color:var(--mute,#777);margin-left:8px}
+.kit-hist li button{flex:none;font-size:12px;padding:4px 12px;min-height:0}.kit-hist p{color:var(--mute,#777);margin:8px 0 0}
+/* ---- 列印：業主品牌封面＋顧問署名 ---- */
+.kit-print-cover,.kit-print-end{display:none}
+@media print{
+  .kit-print-cover{display:flex!important;flex-direction:column;justify-content:center;min-height:240mm;break-after:page;page-break-after:always;padding:0 10mm;border-top:10mm solid var(--kit-brand,#1f6f5c);-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#111}
+  .kit-print-cover .kb{display:flex;gap:14px;align-items:center;margin-bottom:28mm}
+  .kit-print-cover .kb img,.kit-cover-brand img{max-height:22mm;max-width:60mm;object-fit:contain}
+  .kit-pl{display:inline-grid;place-items:center;width:18mm;height:18mm;border-radius:4mm;background:var(--kit-brand,#1f6f5c);color:#fff;font-size:12mm;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kit-print-cover .kb b{display:block;font-size:20pt}.kit-print-cover .kb span{color:#555;font-size:11pt}
+  .kit-print-cover h1{font-size:30pt;margin:0 0 4mm;color:var(--kit-brand,#1f6f5c);border:0;padding:0}
+  .kit-print-cover .km{font-size:12pt;color:#444;margin:0 0 18mm}
+  .kit-print-cover dl{display:grid;grid-template-columns:24mm 1fr;gap:2mm 4mm;font-size:11pt;margin:0}
+  .kit-print-cover dt{color:#666}.kit-print-cover dd{margin:0}
+  .kit-print-cover .kc{margin-top:auto;font-size:9pt;color:#666;border-top:1px solid #ccc;padding-top:3mm}
+  .kit-cover-brand{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10mm}.kit-cover-brand b{font-size:18pt}.kit-cover-brand span{color:#555}
+  .kit-cover-by{font-size:9pt;color:#666;margin-top:20mm}
+  .kit-print-end{display:block!important;margin-top:12mm;padding-top:3mm;border-top:2px solid var(--kit-brand,#1f6f5c);font-size:9pt;color:#555;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kit-printing h2{color:var(--kit-brand,#1f6f5c);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kit-hide,.kit-hist,.kit-tag{display:none!important}
+}

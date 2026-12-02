@@ -76,7 +76,7 @@
   async function loadData(){
     const sb=K.sb; if(!sb) return;
     const [cl,org,fr,sop]=await Promise.all([
-      rows(sb.from('coach_clients').select('id,name,stage,brand_id,lead_id,stores,biz_type').order('name')),
+      rows(sb.from('coach_clients').select('id,name,stage,brand_id,lead_id,stores,biz_type,brand,board_hidden_at').order('name')),
       rows(sb.from('org_plans').select('id,client_id')),
       rows(sb.from('fr_plans').select('id,coach_client_id,brand_id')),
       rows(sb.from('sop_manuals').select('id,coach_client_id,brand_id'))]);
@@ -120,7 +120,7 @@
   }
   function menu(q){
     q=(q||'').trim();
-    const list=K.D.clients.filter(c=>!q||c.name.includes(q));
+    const list=K.D.clients.filter(c=>(!q||c.name.includes(q))&&(q||!c.board_hidden_at));
     return `<div class="kit-menu" role="listbox"><input type="search" data-kit-q placeholder="搜尋客戶" value="${esc(q)}" aria-label="搜尋客戶">${list.length?list.map(c=>`<button type="button" data-kit-c="${c.id}" class="${K.cur&&K.cur.id===c.id?'on':''}"><span>${esc(c.name)}</span><span class="st">${esc(c.stage||'')}${c.stores?'・'+c.stores+' 店':''}</span></button>`).join(''):`<p class="note" style="padding:6px 10px;margin:0">${K.D.clients.length?'找不到':'還沒有輔導客戶'}。到「營運輔導」新增，或從健檢名單轉入。</p>`}
       <button type="button" data-kit-new style="color:var(--accent)">＋ 新增輔導客戶</button></div>`;
   }
@@ -382,11 +382,73 @@
     });
   },true);
 
+  /* ---------- 歷史紀錄（收起／放回）＋示範・測試標記 ---------- */
+  const DEMO=/^\s*[【\[(（]?\s*(示範|測試|範例|test|demo)/i;
+  function tag(name){ const m=String(name||'').match(DEMO); if(!m) return ''; const k=/測試|test/i.test(m[1])?'測試':/範例/.test(m[1])?'範例':'示範'; return `<span class="kit-tag ${k==='測試'?'t':'d'}" title="${k}資料，不是真客戶">${k}</span>` }
+  const isDemo=name=>DEMO.test(String(name||''));
+  function hideBtn(table,id,name){ return `<button type="button" class="kit-hide" data-kit-hide="${esc(table)}:${esc(id)}" title="移到歷史紀錄（不刪資料）" aria-label="把「${esc(name)}」移到歷史紀錄">✕</button>` }
+  const HO={open:false,cb:null,sb:null};
+  /* rows：已收起的項目；opt.table 資料表、opt.name(r) 名稱、opt.sub(r) 說明、opt.href(r) 連結 */
+  function hist(rows,opt){
+    rows=(rows||[]).slice().sort((a,b)=>String(b.board_hidden_at).localeCompare(String(a.board_hidden_at)));
+    const li=rows.map(r=>{const n=opt.name(r), h=opt.href?opt.href(r):'';
+      return `<li><span>${h?`<a href="${esc(h)}">${esc(n)}</a>`:esc(n)}${tag(n)}<small>${esc([opt.sub?opt.sub(r):'',String(r.board_hidden_at||'').slice(0,10)+' 收起'].filter(Boolean).join('｜'))}</small></span><button type="button" data-kit-unhide="${esc(opt.table)}:${esc(r.id)}">放回</button></li>`}).join('');
+    return `<details class="kit-hist noprint"${HO.open?' open':''}><summary>歷史紀錄（${rows.length}）</summary>${rows.length?`<ul>${li}</ul>`:`<p>還沒有收起來的項目。不用再看的按 ✕ 就會移到這裡，資料不會刪掉，隨時可以放回。</p>`}</details>`;
+  }
+  document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('kit-hist')) HO.open=e.target.open },true);
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-kit-hide],[data-kit-unhide]'); if(!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if(b.disabled) return;
+    const back=!!b.dataset.kitUnhide, raw=b.dataset.kitHide||b.dataset.kitUnhide, i=raw.indexOf(':'), table=raw.slice(0,i), idr=raw.slice(i+1), id=/^\d+$/.test(idr)?+idr:idr;
+    const sb=HO.sb||pageSb({}); if(!sb){ toast('還沒連上資料庫，請重新整理後再試。','bad'); return }
+    b.disabled=true; const v=back?null:new Date().toISOString(); let er=null;
+    try{ const r=await sb.from(table).update({board_hidden_at:v}).eq('id',id); er=r&&r.error }catch(x){ er=x }
+    if(er){ b.disabled=false; toast('沒有存成功，請確認網路後再按一次；資料沒有被改動。','bad'); return }
+    const y=scrollY; if(HO.cb){ try{ await HO.cb(table,id,v) }catch(_){ location.reload(); return } } else { location.reload(); return }
+    scrollTo(0,y); if(K.ok&&table==='coach_clients'){ await loadData(); resolve() }
+    toast(back?'已放回清單。':'已移到歷史紀錄，在清單下方「歷史紀錄」可以放回。','ok');
+  },true);
+
+  /* ---------- 列印：業主品牌封面＋顧問署名 ---------- */
+  const DOC={case:'客戶經營全景報告',coach:'營運輔導報告',org:'總部組織與權責診斷報告',franchise:'加盟體系規劃報告',sop:'門市 SOP 手冊',leads:'經營健檢摘要',home:'顧問報告'};
+  const CONSULTANT='品牌加辣餐飲顧問工作室';
+  function brandOf(c){ const b=(c&&c.brand)||{}; return {name:String(b.display||(c&&c.name)||'').trim(), logo:/^data:image\/(png|jpeg|webp);base64,/.test(b.logo||'')?b.logo:'', color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#1f6f5c', slogan:b.slogan||''} }
+  const PR={on:false,undo:[]};
+  function beforePrint(){
+    if(PR.on||!(K.tool in DOC)) return; PR.on=true; PR.undo=[];
+    const c=K.cur, B=brandOf(c), d=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+    const docT=(document.querySelector('[data-print-title]')||{}).dataset?.printTitle||DOC[K.tool];
+    const conf=B.name?`機密文件｜僅供 ${B.name} 內部使用，未經同意請勿轉傳`:'機密文件｜請勿轉傳';
+    const root=document.documentElement; root.style.setProperty('--kit-brand',B.color); root.classList.add('kit-printing'); PR.undo.push(()=>{root.classList.remove('kit-printing');root.style.removeProperty('--kit-brand')});
+    const logo=B.logo?`<img src="${B.logo}" alt="${esc(B.name)} 標誌">`:(B.name?`<span class="kit-pl">${esc(B.name.slice(0,1))}</span>`:'');
+    const own=document.querySelector('.doc .cover,.cover');
+    if(own&&own.getClientRects().length){
+      const h=document.createElement('div'); h.className='kit-cover-brand'; h.innerHTML=`${logo}<b>${esc(B.name)}</b>${B.slogan?`<span>${esc(B.slogan)}</span>`:''}`;
+      own.prepend(h); PR.undo.push(()=>h.remove());
+      const f=document.createElement('p'); f.className='kit-cover-by'; f.textContent=`${CONSULTANT} 製作｜${d}｜${conf}`; own.appendChild(f); PR.undo.push(()=>f.remove());
+    } else {
+      const meta=c?[c.biz_type,(+c.stores||0)?c.stores+' 家店':''].filter(Boolean).join('｜'):'';
+      const cv=document.createElement('section'); cv.className='kit-print-cover';
+      cv.innerHTML=`<div class="kb">${logo}<div><b>${esc(B.name||'（未指定客戶）')}</b>${B.slogan?`<span>${esc(B.slogan)}</span>`:''}</div></div>
+        <h1>${esc(docT)}</h1>${meta?`<p class="km">${esc(meta)}</p>`:''}
+        <dl><dt>提供對象</dt><dd>${esc(B.name||'—')}</dd><dt>製作</dt><dd>${CONSULTANT}</dd><dt>日期</dt><dd>${d}</dd></dl><p class="kc">${esc(conf)}</p>`;
+      document.body.prepend(cv); PR.undo.push(()=>cv.remove());
+    }
+    const end=document.createElement('footer'); end.className='kit-print-end';
+    end.innerHTML=`<b>${esc(docT)}</b>｜本報告由 ${CONSULTANT} 為 ${esc(B.name||'客戶')} 製作｜${d}<br>${esc(conf)}`;
+    document.body.appendChild(end); PR.undo.push(()=>end.remove());
+    if(!c) toast('這一頁沒有對應客戶，封面只會放顧問署名。可以先在上方選客戶再列印。','info');
+    else if(!(c.brand&&c.brand.logo)) toast(`「${c.name}」還沒設定品牌標誌與主色，到營運輔導 › 客戶設定 › 品牌（列印用）填好，報告就會套上業主品牌。`,'info');
+  }
+  function afterPrint(){ PR.undo.reverse().forEach(f=>{try{f()}catch(_){}}); PR.undo=[]; PR.on=false }
+  window.addEventListener('beforeprint',beforePrint); window.addEventListener('afterprint',afterPrint);
+
   async function init(o){
-    o=o||{}; K.tool=o.tool||''; K.sb=o.sb||null;
+    o=o||{}; K.tool=o.tool||''; K.sb=o.sb||null; HO.sb=o.sb||null; HO.cb=o.hist||null;
     document.documentElement.classList.add('kit-on');
     if(!document.querySelector('link[data-kit]')){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('kit.css',me).href;l.dataset.kit='';document.head.appendChild(l)}
     watch(o.watch);
+    if(o.hist&&typeof window.render==='function'){ try{ window.render() }catch(_){} } // 頁面先畫好時補上 ✕ 與標記
     N.sb=o.sb||null; N.guard=o.guard!==false;
     if(o.nav!==false) initNav(o);
     if(o.bar===false||!K.sb) return;
@@ -397,5 +459,5 @@
     }catch(_){return}
     await loadData(); K.ok=true; await resolve(); prefill();
   }
-  window.Kit={init,toast,countUp,store,CONSULT,BOM,reauth,nav:renav,refresh:async()=>{if(K.ok){await loadData(); resolve()}}};
+  window.Kit={init,toast,countUp,store,CONSULT,BOM,reauth,nav:renav,tag,isDemo,hideBtn,hist,brandOf,cur:()=>K.cur,refresh:async()=>{if(K.ok){await loadData(); resolve()}}};
 })();

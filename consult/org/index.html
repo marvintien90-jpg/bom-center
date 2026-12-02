@@ -251,6 +251,7 @@ function tpl0(s,fr){
 function blank(){ return {positions:[{id:'boss',title:'老闆／負責人',person:'',parent:null,funcs:[],n:1,extra:'',kpis:[]}]} }
 
 /* ===== 狀態 ===== */
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let me=null, ok=false, plans=[], clients=[], cur=null, armed=null, busy=false, saveT=null, saveState='', dirty=false, coachOk=true;
 function say(t,bad){$('#flash').innerHTML=t?`<div class="msg ${bad?'bad':''}">${esc(t)}</div>`:''}
 async function q(p,what){const r=await p; if(r.error){say((what||'存檔')+'失敗：'+r.error.message+'。請重新整理後再試一次，還是不行就把這段訊息傳給 Claude。',true); throw r.error} return r.data}
@@ -319,12 +320,14 @@ function render(){
   cur=null; $('#app').innerHTML=r.t==='new'?vNew():vHome();
 }
 function vHome(){
-  const list=plans.map(pl=>{normalize(pl); cur=pl; const a=analyse(P().asis,P().override), b=P().tobe?analyse(P().tobe,{}):null; cur=null;
-    return `<a class="pl" href="#p=${pl.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(clientName(pl))}</h3><span class="pill ${lvl(a.score)}">現況 ${a.score} 分</span></div>
+  const live=plans.filter(x=>!x.board_hidden_at);
+  const list=live.map(pl=>{normalize(pl); cur=pl; const a=analyse(P().asis,P().override), b=P().tobe?analyse(P().tobe,{}):null; cur=null;
+    return `<div class="kit-hw"><a class="pl" href="#p=${pl.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(clientName(pl))}${K.tag(clientName(pl))}</h3><span class="pill ${lvl(a.score)}">現況 ${a.score} 分</span></div>
     <div class="note">${esc(pl.title||'總部組織診斷')}｜${esc(STAGES[a.s].n)}（${esc(STAGES[a.s].t)}）${pl.franchise?'｜有加盟':''}</div>
-    <div class="note">缺口 ${a.gaps.length} 項${b?`｜建議組織 ${b.score} 分`:'｜尚未設計建議組織'}｜更新 ${esc(String(pl.updated_at||'').slice(0,10))}</div></a>`}).join('');
+    <div class="note">缺口 ${a.gaps.length} 項${b?`｜建議組織 ${b.score} 分`:'｜尚未設計建議組織'}｜更新 ${esc(String(pl.updated_at||'').slice(0,10))}</div></a>${K.hide('org_plans',pl.id,clientName(pl))}</div>`}).join('');
   return `<div class="row noprint" style="justify-content:space-between"><div class="sub" style="margin:0">每位客戶一份：先畫現況、做階段缺口檢查，再設計建議組織、職責、RACI 與 KPI，最後一鍵出業主報告。</div><a class="btn pri" href="#t=new">＋ 新增診斷</a></div>
-  ${plans.length?`<div class="plans" style="margin-top:12px">${list}</div>`:`<div class="card"><h2>還沒有任何診斷</h2><p class="sub">按「新增診斷」，選一位輔導客戶或直接輸入公司名稱就能開始。</p></div>`}`;
+  ${live.length?`<div class="plans" style="margin-top:12px">${list}</div>`:`<div class="card"><h2>${plans.length?'清單是空的':'還沒有任何診斷'}</h2><p class="sub">按「新增診斷」，選一位輔導客戶或直接輸入公司名稱就能開始。</p></div>`}
+  ${K.hist(plans.filter(x=>x.board_hidden_at),{table:'org_plans',name:clientName,sub:x=>x.title||'總部組織診斷',href:x=>'#p='+x.id})}`;
 }
 function vNew(){
   return `<div class="card" style="max-width:640px"><h2>新增總部組織診斷</h2>
@@ -612,6 +615,6 @@ sbc.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT'||ev==='SIGNED_IN') load(
 load();
 </script>
 <script src="../kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'org',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'org',sb:sbc,hist:(t,id,v)=>{const r=plans.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>

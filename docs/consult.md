@@ -31,3 +31,11 @@
 - 客戶旅程下方「歷史紀錄（n）」可展開，按「放回旅程」就回到原本的階段；點名稱仍可開客戶檔案。
 - 資料庫：`checkup_leads.board_hidden_at`、`coach_clients.board_hidden_at`（timestamptz，空值＝顯示中）。
 - 待辦：每日提醒信 `checkup_private.daily_reminder()` 還沒排除已收起的名單。
+
+## 2026-12-02 全部顧問工具：歷史紀錄、示範標記、列印套業主品牌
+
+- **歷史紀錄**：營運輔導、客戶全景、組織診斷、加盟體系、SOP 手冊、健檢名單的清單都有 ✕（移到歷史，不刪資料），清單下方「歷史紀錄（n）」可放回。共用 `Kit.hideBtn(table,id,name)`、`Kit.hist(rows,{table,name,sub,href})`；頁面在 `Kit.init({hist:(table,id,值)=>{更新本地資料; render()}})` 接回。欄位：`org_plans／fr_plans／sop_manuals／coach_clients／checkup_leads.board_hidden_at`。
+- **示範／測試標記**：名稱開頭是「示範、測試、範例、test、demo」會自動加小標籤（`Kit.tag(name)`），列印時不出現。客戶切換選單預設不列已收起的客戶（搜尋仍找得到）。
+- **業主品牌**：營運輔導 › 客戶 › 設定 › 「品牌（列印報告用）」填報告名稱、標語、主色、標誌（自動縮到 320px，存在 `coach_clients.brand`）。
+- **列印**：各工具按「列印／存成 PDF」時，kit 自動加業主品牌封面（標誌、名稱、標語、報告名稱、業態店數、提供對象、顧問署名、日期、機密標示），標題改用品牌主色，文末加署名；SOP 手冊沿用原封面並補上業主標誌。沒有品牌資料時跳出提醒。報告名稱可用 `data-print-title` 覆寫。
+- 測試：`node tests/consult_history.test.js`。
