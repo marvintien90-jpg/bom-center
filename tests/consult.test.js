@@ -74,6 +74,22 @@ const toastText = pg => pg.$$eval('.kit-toast', e => e.map(x => x.textContent).j
     log(s.join() === '2=2,2=2,1=1,1=1,'+exp+'=' + exp + ',1=1', 'stats + count-up finished', s.join(), W);
     const pipe = await pg.$$eval('.col', c => c.map(x => x.querySelector('.n').textContent));
     log(pipe.join() === '3,1,1,0', 'pipeline columns (converted lead excluded)', pipe.join(), W);
+    // 移到歷史紀錄／放回
+    await pg.click('[data-hide="l:1"]'); await pg.waitForTimeout(250);
+    let p2 = await pg.$$eval('.col', c => c.map(x => x.querySelector('.n').textContent));
+    let hs = await pg.$eval('.hist summary', e => e.textContent);
+    let tt = await pg.innerText('#todo'); let st2 = await pg.$$eval('.stat b', b => b[0].dataset.count);
+    log(p2.join() === '2,1,1,0' && hs.includes('（1）') && !tt.includes('老王滷味') && st2 === '1' && (await toastText(pg)).includes('移到歷史紀錄'), 'hide lead → history, todo & stats updated', p2.join(), hs, st2, W);
+    await pg.click('[data-hide="c:8"]'); await pg.waitForTimeout(250);
+    p2 = await pg.$$eval('.col', c => c.map(x => x.querySelector('.n').textContent)); hs = await pg.$eval('.hist summary', e => e.textContent);
+    log(p2.join() === '2,0,1,0' && hs.includes('（2）'), 'hide client', p2.join(), hs, W);
+    await pg.click('.hist summary'); await pg.waitForTimeout(100);
+    await pg.click('[data-unhide="l:1"]'); await pg.waitForTimeout(250);
+    p2 = await pg.$$eval('.col', c => c.map(x => x.querySelector('.n').textContent)); hs = await pg.$eval('.hist summary', e => e.textContent);
+    const stillOpen = await pg.$eval('.hist', e => e.open);
+    log(p2.join() === '3,0,1,0' && hs.includes('（1）') && stillOpen && (await toastText(pg)).includes('放回'), 'unhide lead (history stays open)', p2.join(), hs, W);
+    await pg.click('[data-unhide="c:8"]'); await pg.waitForTimeout(250);
+    await clean(pg, 'after hide/unhide ' + W);
     await pg.screenshot({ path: path.join(__dirname, `consult-${tag}.png`), fullPage: true });
     // 工具篩選
     await pg.click('[data-filt="g4"]'); await pg.waitForTimeout(100); t = await pg.innerText('#tools');
