@@ -83,6 +83,17 @@ a.btn.ghost,button.ghost{background:transparent;border-color:transparent;color:v
 .col h3 .n{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--fg)}
 .cc{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;white-space:normal}
 .cc:hover{border-color:var(--accent)}
+.ccw{position:relative}.ccw .cc{padding-right:34px}
+.ccw>.hide{position:absolute!important;top:6px;right:6px;margin:0;width:26px;height:26px;min-height:0;padding:0;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s}
+.ccw:hover>.hide,.ccw>.hide:focus-visible{opacity:1}.ccw>.hide:hover{background:var(--field);border-color:var(--line);color:var(--fg)}
+@media (hover:none){.ccw>.hide{opacity:.9}}
+.hist{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.hist summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none}.hist summary::-webkit-details-marker{display:none}
+.hist summary::before{content:'▸ ';}.hist[open] summary::before{content:'▾ '}
+.hist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+.hist li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist li small{color:var(--mute);margin-left:6px}
+.hist li button{flex:none;font-size:12px;padding:4px 10px;min-height:0}
 .cc b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dots{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
@@ -282,7 +293,7 @@ const GROUPS=[
 ];
 const STAGE_COLS=[['名單','健檢名單'],['洽談中','洽談中'],['輔導中','輔導中'],['暫停','暫停／結案']];
 
-let me=null, ok=false, D=null, filt='all', view='home', first=true;
+let me=null, ok=false, D=null, filt='all', view='home', first=true, histOpen=false;
 const day=864e5, todayStr=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const ago=d=>Math.floor((Date.now()-new Date(d))/day);
 async function rows(qb){ try{ const r=await qb; return r.error?null:(r.data||[]) }catch(_){ return null } }
@@ -298,7 +309,7 @@ async function load(){
 }
 async function loadData(){
   const r=await Promise.all([
-    rows(sbc.from('checkup_leads').select('id,brand,contact_name,status,created_at,status_at,total,biz_type,stores,phone,line_id,email,source').order('created_at',{ascending:false}).limit(1000)),
+    rows(sbc.from('checkup_leads').select('id,brand,contact_name,status,created_at,status_at,total,biz_type,stores,phone,line_id,email,source,board_hidden_at').order('created_at',{ascending:false}).limit(1000)),
     rows(sbc.from('coach_clients').select('*').order('name')),
     rows(sbc.from('coach_actions').select('id,client_id,title,status,due_on,priority').order('due_on',{ascending:true})),
     rows(sbc.from('coach_visits').select('client_id,visit_on').order('visit_on',{ascending:false}).limit(1000)),
@@ -316,11 +327,13 @@ async function loadData(){
 function leadStats(){
   if(!D.leadsOk) return null;
   const L=D.leads, now=Date.now(), m0=new Date(new Date(now+8*3600e3).toISOString().slice(0,7)+'-01T00:00:00+08:00');
-  return {todo:L.filter(l=>l.status==='新名單').length,
-    late:L.filter(l=>(l.status==='新名單'&&now-new Date(l.created_at)>=day)||(l.status==='已聯絡'&&now-new Date(l.status_at||l.created_at)>=3*day)).length,
+  const V=L.filter(shown);
+  return {todo:V.filter(l=>l.status==='新名單').length,
+    late:V.filter(l=>(l.status==='新名單'&&now-new Date(l.created_at)>=day)||(l.status==='已聯絡'&&now-new Date(l.status_at||l.created_at)>=3*day)).length,
     month:L.filter(l=>new Date(l.created_at)>=m0).length, won:L.filter(l=>l.status==='已成交').length};
 }
 const convertedLead=id=>D.clients.find(c=>c.lead_id===id);
+const shown=x=>!x.board_hidden_at, liveClients=()=>D.clients.filter(shown), liveLeads=()=>D.leads.filter(shown);
 function links(c){
   const org=D.org.find(x=>x.client_id===c.id), fr=D.fr.find(x=>x.coach_client_id===c.id)||(c.brand_id&&D.fr.find(x=>x.brand_id===c.brand_id));
   const sop=D.sop.find(x=>x.coach_client_id===c.id)||(c.brand_id&&D.sop.find(x=>x.brand_id===c.brand_id));
@@ -334,12 +347,12 @@ function links(c){
 }
 function todos(){
   const out=[], t=todayStr();
-  for(const l of D.leads){
+  for(const l of liveLeads()){
     if(convertedLead(l.id)) continue;
     if(l.status==='新名單'&&ago(l.created_at)>=1) out.push({w:3,k:'bad',ic:'單',t:`聯絡健檢名單：${l.brand||l.contact_name||'未命名'}`,s:`${ago(l.created_at)} 天沒聯絡｜健檢 ${l.total??'-'} 分`,u:BOM+'checkup/leads/?id='+l.id});
     else if(l.status==='已聯絡'&&ago(l.status_at||l.created_at)>=3) out.push({w:2,k:'warn',ic:'單',t:`追蹤：${l.brand||l.contact_name||'未命名'}`,s:`${ago(l.status_at||l.created_at)} 天沒進展`,u:BOM+'checkup/leads/?id='+l.id});
   }
-  for(const c of D.clients){ if(c.stage!=='輔導中') continue; const x=links(c);
+  for(const c of liveClients()){ if(c.stage!=='輔導中') continue; const x=links(c);
     x.late.forEach(a=>out.push({w:3,k:'bad',ic:'辦',t:a.title,s:`${c.name}｜逾期 ${ago(a.due_on)} 天`,u:C+'coach/#c='+c.id+'&t=actions'}));
     if(x.visitDue) out.push({w:1,k:'warn',ic:'訪',t:`該訪視了：${c.name}`,s:x.lastV?`上次 ${x.lastV}（${ago(x.lastV)} 天前）`:'還沒有訪視紀錄',u:C+'coach/#c='+c.id+'&t=visits'});
     if(x.qsc&&x.qsc.overdue_count>0) out.push({w:2,k:'warn',ic:'稽',t:`稽核改善逾期：${c.name}`,s:`${x.qsc.overdue_count} 項逾期｜最近 ${x.qsc.score??'-'} 分`,u:C+'sop/#audit'});
@@ -358,7 +371,7 @@ function side(st,td){
    <div class="nav-h">工作</div>
    <button type="button" class="nv on" data-jump="top">${ICO.home}今日總覽</button>
    <button type="button" class="nv" data-jump="todo">${ICO.check}今日要做${td?`<span class="cnt ${td>0?'bad':''}">${td}</span>`:''}</button>
-   <button type="button" class="nv" data-jump="clients">${ICO.users}客戶旅程<span class="cnt">${D.clients.filter(c=>c.stage!=='結案').length}</span></button>
+   <button type="button" class="nv" data-jump="clients">${ICO.users}客戶旅程<span class="cnt">${liveClients().filter(c=>c.stage!=='結案').length}</span></button>
    <button type="button" class="nv" data-jump="tools">${ICO.grid}工具箱</button>
    <div class="gnav"><div class="nav-h">顧問流程</div>${gn}</div>
    <div class="foot">${esc(me.email)}<div class="row"><a class="btn" href="${PORTAL}">餐策雲 DineOS</a><button type="button" data-sheet="out">登出</button></div></div></aside>`;
@@ -371,7 +384,7 @@ function hero(){
 }
 function stats(){
   const st=leadStats(), t=todayStr();
-  const act=D.clients.filter(c=>c.stage==='輔導中');
+  const act=liveClients().filter(c=>c.stage==='輔導中');
   const late=D.actions.filter(a=>a.status!=='已完成'&&a.due_on&&a.due_on<t&&act.some(c=>c.id===a.client_id)).length;
   const s=(n,l,col,jump,alert)=>`<button type="button" class="stat ${alert&&n?'alert':''}" style="--sc:${col}" data-jump="${jump}"><b data-count="${n??0}">${n??'-'}</b><span>${l}</span></button>`;
   return `<div class="stats">${st?s(st.todo,'新名單待聯絡','var(--g1)','todo')+s(st.late,'該追蹤（逾期）','var(--warn)','todo',true):''}
@@ -389,12 +402,17 @@ function dots(c){
   return `<div class="dots">${d(x.lead,'健檢')}${d(1,'輔導',x.late.length)}${d(x.org,'組織')}${d(x.fr,'加盟')}${d(x.sop,'SOP')}${d(c.brand_id,'BOM')}</div>`;
 }
 function pipe(){
-  const L=D.leads.filter(l=>['新名單','已聯絡','已預約'].includes(l.status)&&!convertedLead(l.id));
-  const cols={名單:L,洽談中:D.clients.filter(c=>c.stage==='洽談中'),輔導中:D.clients.filter(c=>c.stage==='輔導中'),暫停:D.clients.filter(c=>c.stage==='暫停'||c.stage==='結案')};
-  const card=(k,x)=>k==='名單'?`<button type="button" class="cc" data-open="l=${x.id}"><b>${esc(x.brand||x.contact_name||'未命名')}</b><small>健檢 ${x.total??'-'} 分｜${esc(x.status)}｜${ago(x.created_at)} 天前</small></button>`
-    :`<button type="button" class="cc" data-open="c=${x.id}"><b>${esc(x.name)}</b><small>${esc([x.biz_type,x.stores?x.stores+' 店':'',x.stage==='結案'?'已結案':''].filter(Boolean).join('｜')||'—')}</small>${dots(x)}</button>`;
-  return `<section class="card" id="clients"><div class="sh"><h2>客戶旅程</h2><span class="note" style="margin:0">點客戶看他在每個工具的進度</span></div>
-   <div class="pipe">${STAGE_COLS.map(([k,l])=>{const xs=cols[k]; return `<div class="col"><h3>${l}<span class="n">${xs.length}</span></h3>${xs.slice(0,6).map(x=>card(k,x)).join('')||'<p class="more">（沒有）</p>'}${xs.length>6?`<p class="more">還有 ${xs.length-6} 位</p>`:''}</div>`}).join('')}</div><span class="swipe">← 左右滑動看各階段 →</span></section>`;
+  const CL=liveClients(), L=liveLeads().filter(l=>['新名單','已聯絡','已預約'].includes(l.status)&&!convertedLead(l.id));
+  const cols={名單:L,洽談中:CL.filter(c=>c.stage==='洽談中'),輔導中:CL.filter(c=>c.stage==='輔導中'),暫停:CL.filter(c=>c.stage==='暫停'||c.stage==='結案')};
+  const nm=(k,x)=>k==='名單'?(x.brand||x.contact_name||'未命名'):x.name;
+  const hide=(k,x)=>`<button type="button" class="hide kit-calm" data-hide="${k==='名單'?'l':'c'}:${x.id}" title="移到歷史紀錄" aria-label="把「${esc(nm(k,x))}」移到歷史紀錄">✕</button>`;
+  const card=(k,x)=>`<div class="ccw">`+(k==='名單'?`<button type="button" class="cc" data-open="l=${x.id}"><b>${esc(nm(k,x))}</b><small>健檢 ${x.total??'-'} 分｜${esc(x.status)}｜${ago(x.created_at)} 天前</small></button>`
+    :`<button type="button" class="cc" data-open="c=${x.id}"><b>${esc(x.name)}</b><small>${esc([x.biz_type,x.stores?x.stores+' 店':'',x.stage==='結案'?'已結案':''].filter(Boolean).join('｜')||'—')}</small>${dots(x)}</button>`)+hide(k,x)+`</div>`;
+  const H=[...D.leads.filter(l=>l.board_hidden_at).map(l=>({k:'l',id:l.id,n:l.brand||l.contact_name||'未命名',s:'健檢名單｜'+l.status,t:l.board_hidden_at})),
+    ...D.clients.filter(c=>c.board_hidden_at).map(c=>({k:'c',id:c.id,n:c.name,s:'客戶｜'+c.stage,t:c.board_hidden_at}))].sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  const hist=`<details class="hist"${histOpen?' open':''}><summary>歷史紀錄（${H.length}）</summary>${H.length?`<ul>${H.map(h=>`<li><span><a href="#${h.k}=${h.id}">${esc(h.n)}</a><small>${esc(h.s)}｜${esc(String(h.t).slice(0,10))} 收起</small></span><button type="button" class="kit-calm" data-unhide="${h.k}:${h.id}">放回旅程</button></li>`).join('')}</ul>`:'<p class="more">還沒有收起來的卡片。按卡片右上角的 ✕ 就會移到這裡，資料不會刪掉。</p>'}</details>`;
+  return `<section class="card" id="clients"><div class="sh"><h2>客戶旅程</h2><span class="note" style="margin:0">點客戶看進度；不用再追的按 ✕ 移到歷史</span></div>
+   <div class="pipe">${STAGE_COLS.map(([k,l])=>{const xs=cols[k]; return `<div class="col"><h3>${l}<span class="n">${xs.length}</span></h3>${xs.slice(0,6).map(x=>card(k,x)).join('')||'<p class="more">（沒有）</p>'}${xs.length>6?`<p class="more">還有 ${xs.length-6} 位</p>`:''}</div>`}).join('')}</div><span class="swipe">← 左右滑動看各階段 →</span>${hist}</section>`;
 }
 function appCard(x,g){
   const go=x.go.map((b,i)=>`<a class="btn ${i?'':'pri'}" href="${esc(b[1])}"${/^https:\/\/(claude\.ai|docs\.google)/.test(b[1])?' target="_blank" rel="noopener"':''}>${esc(b[0])}</a>`).join('')
@@ -454,6 +472,8 @@ function drawer(){
   document.body.style.overflow='hidden'; swipeClose(el.querySelector('.drawer'),closeDrawer);
 }
 
+function rerender(){ const y=scrollY, h=document.querySelector('.hist'); if(h) histOpen=h.open; render(); scrollTo(0,y) }
+document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('hist')) histOpen=e.target.open },true);
 function render(){
   const root=$('#root');
   if(!me){ root.innerHTML=`<div class="main" style="max-width:520px;margin:40px auto"><div class="card"><h2>請先登入</h2><p class="sub">顧問工作台和餐策雲 DineOS用同一組帳號，登入一次兩邊都能用。</p><a class="btn pri" href="${PORTAL}">到入口登入</a></div></div>`; return }
@@ -468,6 +488,13 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');
   if(c){ try{await navigator.clipboard.writeText(c.dataset.copy); toast('已複製健檢連結，可以直接貼給業主。','ok')}catch(_){toast('瀏覽器不讓複製，請手動複製：'+c.dataset.copy,'bad')} return }
   if(e.target.closest('[data-out]')){ await sbc.auth.signOut(); location.href=PORTAL; return }
+  const hb=e.target.closest('[data-hide],[data-unhide]');
+  if(hb){ e.stopPropagation(); const back=!!hb.dataset.unhide, [k,id]=(hb.dataset.hide||hb.dataset.unhide).split(':'), T=k==='l'?'checkup_leads':'coach_clients', arr=k==='l'?D.leads:D.clients, x=arr.find(r=>r.id===+id);
+    if(!x||hb.disabled) return; hb.disabled=true; const v=back?null:new Date().toISOString(), old=x.board_hidden_at;
+    let er=null; try{ const r=await sbc.from(T).update({board_hidden_at:v}).eq('id',x.id); er=r&&r.error }catch(err){ er=err }
+    if(er){ hb.disabled=false; toast('沒有存成功，請確認網路後再按一次；資料沒有被改動。','bad'); return }
+    x.board_hidden_at=v; histOpen=back?histOpen:!!document.querySelector('.hist[open]'); const name=k==='l'?(x.brand||x.contact_name||'未命名'):x.name;
+    rerender(); toast(back?`「${name}」已放回客戶旅程。`:`「${name}」已移到歷史紀錄，在客戶旅程下方可以放回。`,'ok'); return }
   const o=e.target.closest('[data-open]'); if(o){ location.hash=o.dataset.open; return }
   if(e.target.closest('[data-close]')){ location.hash=''; return }
   const f=e.target.closest('[data-filt]'); if(f){ filt=f.dataset.filt; const t=$('#tools'); t.outerHTML=tools(); stagger($('#tools'),'.app'); f.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); return }
