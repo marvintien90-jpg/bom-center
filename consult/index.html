@@ -406,8 +406,8 @@ function pipe(){
   const cols={名單:L,洽談中:CL.filter(c=>c.stage==='洽談中'),輔導中:CL.filter(c=>c.stage==='輔導中'),暫停:CL.filter(c=>c.stage==='暫停'||c.stage==='結案')};
   const nm=(k,x)=>k==='名單'?(x.brand||x.contact_name||'未命名'):x.name;
   const hide=(k,x)=>`<button type="button" class="hide kit-calm" data-hide="${k==='名單'?'l':'c'}:${x.id}" title="移到歷史紀錄" aria-label="把「${esc(nm(k,x))}」移到歷史紀錄">✕</button>`;
-  const card=(k,x)=>`<div class="ccw">`+(k==='名單'?`<button type="button" class="cc" data-open="l=${x.id}"><b>${esc(nm(k,x))}</b><small>健檢 ${x.total??'-'} 分｜${esc(x.status)}｜${ago(x.created_at)} 天前</small></button>`
-    :`<button type="button" class="cc" data-open="c=${x.id}"><b>${esc(x.name)}</b><small>${esc([x.biz_type,x.stores?x.stores+' 店':'',x.stage==='結案'?'已結案':''].filter(Boolean).join('｜')||'—')}</small>${dots(x)}</button>`)+hide(k,x)+`</div>`;
+  const card=(k,x)=>`<div class="ccw">`+(k==='名單'?`<button type="button" class="cc" data-open="l=${x.id}"><b>${esc(nm(k,x))}${window.Kit?Kit.tag(nm(k,x)):''}</b><small>健檢 ${x.total??'-'} 分｜${esc(x.status)}｜${ago(x.created_at)} 天前</small></button>`
+    :`<button type="button" class="cc" data-open="c=${x.id}"><b>${esc(x.name)}${window.Kit?Kit.tag(x.name):''}</b><small>${esc([x.biz_type,x.stores?x.stores+' 店':'',x.stage==='結案'?'已結案':''].filter(Boolean).join('｜')||'—')}</small>${dots(x)}</button>`)+hide(k,x)+`</div>`;
   const H=[...D.leads.filter(l=>l.board_hidden_at).map(l=>({k:'l',id:l.id,n:l.brand||l.contact_name||'未命名',s:'健檢名單｜'+l.status,t:l.board_hidden_at})),
     ...D.clients.filter(c=>c.board_hidden_at).map(c=>({k:'c',id:c.id,n:c.name,s:'客戶｜'+c.stage,t:c.board_hidden_at}))].sort((a,b)=>String(b.t).localeCompare(String(a.t)));
   const hist=`<details class="hist"${histOpen?' open':''}><summary>歷史紀錄（${H.length}）</summary>${H.length?`<ul>${H.map(h=>`<li><span><a href="#${h.k}=${h.id}">${esc(h.n)}</a><small>${esc(h.s)}｜${esc(String(h.t).slice(0,10))} 收起</small></span><button type="button" class="kit-calm" data-unhide="${h.k}:${h.id}">放回旅程</button></li>`).join('')}</ul>`:'<p class="more">還沒有收起來的卡片。按卡片右上角的 ✕ 就會移到這裡，資料不會刪掉。</p>'}</details>`;

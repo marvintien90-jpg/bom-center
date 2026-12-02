@@ -141,6 +141,7 @@ const PREP=[
 const PREPN=PREP.reduce((a,g)=>a+g[2].length,0);
 const GOVQ=[['f1','損益表每月 15 日前完成'],['h1','主要崗位有書面 SOP'],['h4','定期巡店稽核並追蹤改善'],['i2','進貨、庫存、損益集中管理'],['i4','交辦事項有追蹤']];
 
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let me=null, ok=false, D=null, P={}, flash='', flashBad=false, busy=false, hasPlanCol=null, draft=null;
 
 function say(t,bad){flash=t;flashBad=!!bad;$('#flash').innerHTML=t?`<div class="msg ${bad?'bad':''}">${esc(t)}</div>`:''}
@@ -397,8 +398,10 @@ function tabs(c,v){ const T=[['home','全景'],['stores','各店與菜單'],['pl
 
 function vList(){
   if(!D.clients.length) return `<div class="card"><h2>還沒有輔導客戶</h2><p>先到營運輔導新增客戶，或從健檢名單轉成客戶。</p><a class="btn pri" href="${C}coach/#new">新增客戶</a></div>`;
-  return `<div class="clist" style="margin-top:6px">${D.clients.map(c=>{const plan=planOf(c), t=typeOf(c,plan), steps=quickSteps(c);
-    return `<a class="cc" href="#c=${c.id}"><h3>${esc(c.name)}</h3><div class="meta">${esc(TYPES[t])}｜${esc(c.stage)}｜${(+c.stores||0)?esc(c.stores)+' 店':'籌備中'}</div><div class="mini" aria-hidden="true">${steps.map(s=>`<i class="${s}"></i>`).join('')}</div></a>`}).join('')}</div>
+  const LC=D.clients.filter(c=>!c.board_hidden_at);
+  return `<div class="clist" style="margin-top:6px">${LC.map(c=>{const plan=planOf(c), t=typeOf(c,plan), steps=quickSteps(c);
+    return `<div class="kit-hw"><a class="cc" href="#c=${c.id}"><h3>${esc(c.name)}${K.tag(c.name)}</h3><div class="meta">${esc(TYPES[t])}｜${esc(c.stage)}｜${(+c.stores||0)?esc(c.stores)+' 店':'籌備中'}</div><div class="mini" aria-hidden="true">${steps.map(s=>`<i class="${s}"></i>`).join('')}</div></a>${K.hide('coach_clients',c.id,c.name)}</div>`}).join('')}</div>
+   ${K.hist(D.clients.filter(c=>c.board_hidden_at),{table:'coach_clients',name:c=>c.name,sub:c=>c.stage,href:c=>'#c='+c.id})}
    <p class="note">每張卡下方的格子是這位客戶在各工具的進度（綠＝有資料、紅＝有逾期或風險）。</p>`;
 }
 function quickSteps(c){ const t=today(), late=D.actions.some(a=>a.client_id===c.id&&a.status!=='已完成'&&a.due_on&&a.due_on<t);
@@ -556,6 +559,6 @@ sbc.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT') load() 
 load();
 </script>
 <script src="../kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'case',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'case',sb:sbc,hist:(t,id,v)=>{const r=D&&D.clients.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>

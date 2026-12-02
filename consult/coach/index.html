@@ -102,6 +102,7 @@ const KPI={
 };
 const STAGES=['洽談中','輔導中','暫停','結案'], KINDS=['到店訪視','線上會議','電話','稽核','教育訓練'], ASTAT=['待辦','進行中','卡關','已完成'];
 
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let me=null, ok=false, D={clients:[],visits:[],actions:[],kpis:[],leads:[],brands:[],pl:[]}, flash='', flashBad=false, armed=null, busy=false;
 
 function say(t,bad){flash=t;flashBad=!!bad;$('#flash').innerHTML=t?`<div class="msg ${bad?'bad':''}">${esc(t)}</div>`:''}
@@ -179,22 +180,23 @@ function render(){
 
 /* ---------- 首頁 ---------- */
 function vHome(){
-  const t=today(), wk=addDays(t,7), act=D.clients.filter(c=>c.stage==='輔導中');
+  const t=today(), wk=addDays(t,7), LC=D.clients.filter(c=>!c.board_hidden_at), act=LC.filter(c=>c.stage==='輔導中');
   const H=new Map(D.clients.map(c=>[c.id,health(c)]));
-  const open=D.actions.filter(a=>a.status!=='已完成'&&(D.clients.find(c=>c.id===a.client_id)||{}).stage==='輔導中');
+  const open=D.actions.filter(a=>a.status!=='已完成'&&(LC.find(c=>c.id===a.client_id)||{}).stage==='輔導中');
   const over=open.filter(a=>a.due_on&&a.due_on<t), week=open.filter(a=>a.due_on&&a.due_on>=t&&a.due_on<=wk);
   const needVisit=act.filter(c=>{const h=H.get(c.id);return h.next&&h.next<=wk});
   const s=(n,l,a,href)=>`<a class="stat ${a&&n?'alert':''}" href="${href||'#'}" style="text-decoration:none;color:inherit"><b>${n}</b><span>${l}</span></a>`;
   const order={red:0,yellow:1,green:2,mute:3};
-  const list=D.clients.slice().sort((a,b)=>order[H.get(a.id).lv]-order[H.get(b.id).lv]||a.name.localeCompare(b.name,'zh-Hant'));
+  const list=LC.slice().sort((a,b)=>order[H.get(a.id).lv]-order[H.get(b.id).lv]||a.name.localeCompare(b.name,'zh-Hant'));
   const cards=list.map(c=>{const h=H.get(c.id),[cls,lab]=LV[h.lv];
-    return `<a class="cl ${h.lv}" href="#c=${c.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(c.name)}</h3>${lab?`<span class="pill ${cls}">${lab}</span>`:`<span class="pill mute">${esc(c.stage)}</span>`}</div>
+    return `<div class="kit-hw"><a class="cl ${h.lv}" href="#c=${c.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(c.name)}${K.tag(c.name)}</h3>${lab?`<span class="pill ${cls}">${lab}</span>`:`<span class="pill mute">${esc(c.stage)}</span>`}</div>
       <div class="note" style="margin:0">${esc([c.biz_type,c.stores?c.stores+' 店':'',c.contact_name].filter(Boolean).join('｜'))}</div>
-      <ul>${h.why.map(w=>`<li>${esc(w)}</li>`).join('')}${h.acts.length?`<li>未完成待辦 ${h.acts.length} 項</li>`:''}${h.next&&c.stage==='輔導中'?`<li>下次該訪視：${esc(h.next)}</li>`:''}</ul></a>`}).join('');
+      <ul>${h.why.map(w=>`<li>${esc(w)}</li>`).join('')}${h.acts.length?`<li>未完成待辦 ${h.acts.length} 項</li>`:''}${h.next&&c.stage==='輔導中'?`<li>下次該訪視：${esc(h.next)}</li>`:''}</ul></a>${K.hide('coach_clients',c.id,c.name)}</div>`}).join('');
   const due=over.concat(week).slice(0,12);
   return `${stats4(s(act.length,'輔導中客戶'),s(over.length,'逾期待辦',true,'#todo'),s(week.length,'7 天內到期','', '#todo'),s(needVisit.length,'7 天內該訪視'))}
   <div class="row noprint"><a class="btn pri" href="#new">＋ 新增輔導客戶</a><a class="btn" href="#todo">全部待辦</a></div>
-  ${D.clients.length?`<h3>客戶（紅燈排最前）</h3><div class="clients">${cards}</div>`:`<div class="card"><h2>還沒有輔導客戶</h2><p class="sub">按「新增輔導客戶」，可以直接從健檢名單或 BOM 品牌帶入資料。</p></div>`}
+  ${LC.length?`<h3>客戶（紅燈排最前）</h3><div class="clients">${cards}</div>`:`<div class="card"><h2>還沒有輔導客戶</h2><p class="sub">按「新增輔導客戶」，可以直接從健檢名單或 BOM 品牌帶入資料。</p></div>`}
+  ${K.hist(D.clients.filter(c=>c.board_hidden_at),{table:'coach_clients',name:c=>c.name,sub:c=>c.stage,href:c=>'#c='+c.id})}
   ${due.length?`<h3>近期要追的待辦</h3><div class="card">${actTable(due,true)}</div>`:''}
   <p class="note">燈號規則：紅＝有待辦逾期或超過訪視間隔 1.5 倍沒去；黃＝超過訪視間隔、有卡關或 KPI 目標未達；綠＝正常。</p>`;
 }
@@ -260,6 +262,12 @@ function clientForm(c){
    <div><label for="f_line">LINE</label><input id="f_line" value="${esc(c.line_id)}"></div>
    <div><label for="f_email">Email</label><input id="f_email" value="${esc(c.email)}"></div>
   </div>
+  <h3>品牌（列印報告用）</h3><p class="note">填了之後，各工具「列印／存成 PDF」的封面與標題會套上業主的標誌、名稱和主色。</p><div class="grid">
+   <div><label for="f_bname">報告上的品牌名稱</label><input id="f_bname" value="${esc((c.brand||{}).display)}" placeholder="${esc(c.name||'例：初心咖哩')}"></div>
+   <div><label for="f_bslogan">品牌標語（可空白）</label><input id="f_bslogan" value="${esc((c.brand||{}).slogan)}"></div>
+   <div><label for="f_bcolor">品牌主色</label><input id="f_bcolor" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test((c.brand||{}).color||'')?c.brand.color:'#1f6f5c')}"></div>
+   <div><label for="f_blogo">品牌標誌（PNG／JPG，會自動縮小）</label><input id="f_blogo" type="file" accept="image/png,image/jpeg,image/webp"><input type="hidden" id="f_blogo_v" value="${esc((c.brand||{}).logo)}"><div id="blogo_prev" class="note">${(c.brand||{}).logo?`<img src="${esc(c.brand.logo)}" alt="目前標誌" style="max-height:44px;max-width:160px;vertical-align:middle"> <button type="button" class="sm" data-blogo-clear>移除標誌</button>`:'還沒上傳'}</div></div>
+  </div>
   <h3>輔導計畫</h3><div class="grid">
    <div><label for="f_start">開始日</label><input id="f_start" type="date" value="${esc(c.start_on)}"></div>
    <div><label for="f_end">合約到期</label><input id="f_end" type="date" value="${esc(c.end_on)}"></div>
@@ -283,6 +291,7 @@ function readClient(){
   const goals=[...document.querySelectorAll('#goals .gl')].map(r=>({kpi:r.querySelector('[data-g=kpi]').value,target:num(r.querySelector('[data-g=target]').value),dir:r.querySelector('[data-g=dir]').value||(KPI[r.querySelector('[data-g=kpi]').value]||{}).dir}))
     .filter(g=>g.kpi&&g.target!=null).map(g=>({...g,label:KPI[g.kpi].l}));
   const o={name,stage:v('f_stage'),biz_type:v('f_biz')||null,stores:num(v('f_stores')),contact_name:v('f_contact')||null,phone:v('f_phone')||null,line_id:v('f_line')||null,email:v('f_email')||null,
+    brand:{display:v('f_bname').trim()||null,slogan:v('f_bslogan').trim()||null,color:$('#f_bcolor')?v('f_bcolor'):null,logo:v('f_blogo_v')||null},
     start_on:v('f_start')||null,end_on:v('f_end')||null,monthly_fee:num(v('f_fee')),visit_every_days:num(v('f_every'))||14,pl_client:plc||null,pl_brand:plb||null,goals,note:v('f_note')||null};
   if($('#n_brand')) o.brand_id=v('n_brand')||null; if($('#f_brand2')) o.brand_id=v('f_brand2')||null;
   if($('#n_lead')) o.lead_id=num(v('n_lead'));
@@ -441,7 +450,19 @@ document.addEventListener('change',e=>{
     if(filled) say(`已依健檢數字預填 ${filled} 個目標（差距大的先訂 6 個月里程碑），可以再改。`)}}
   if(e.target.id==='n_brand'){const b=D.brands.find(x=>x.id===e.target.value); if(b&&!val('f_name').trim()) $('#f_name').value=b.name}
 });
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='f_blogo') return; const f=e.target.files&&e.target.files[0]; if(!f) return;
+  if(f.size>8e6){ say('圖檔太大（超過 8MB），請換一張小一點的。',true); return }
+  try{ const url=await new Promise((ok,no)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=no; r.readAsDataURL(f)});
+    const img=await new Promise((ok,no)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url});
+    const k=Math.min(1,320/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(img.width*k)); cv.height=Math.max(1,Math.round(img.height*k));
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); const out=cv.toDataURL(f.type==='image/jpeg'?'image/jpeg':'image/png',.9);
+    if(out.length>200000){ say('標誌縮小後還是太大，請換一張背景單純的圖。',true); return }
+    $('#f_blogo_v').value=out; $('#blogo_prev').innerHTML=`<img src="${out}" alt="新標誌預覽" style="max-height:44px;max-width:160px;vertical-align:middle"> 按「儲存」後生效`;
+  }catch(_){ say('這張圖讀不出來，請換 PNG 或 JPG。',true) }
+});
 document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-blogo-clear]')){ $('#f_blogo_v').value=''; $('#blogo_prev').textContent='已移除，按「儲存」後生效'; return }
   const b=e.target.closest('button,[data-out]'); if(!b) return;
   const d=b.dataset;
   if('out' in d){await sbc.auth.signOut(); location.href=PORTAL; return}
@@ -498,6 +519,6 @@ load();
 </script>
 <script src="../../checkup/score.js"></script>
 <script src="../kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'coach',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'coach',sb:sbc,hist:(t,id,v)=>{const r=D.clients.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>

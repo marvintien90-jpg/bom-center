@@ -260,6 +260,7 @@ const pScoreLv=s=>s==null?'mute':s>=20?'good':s>=15?'warn':'bad';
 const tv=(t,k,c)=>t[k]!=null&&t[k]!==''?+t[k]:+c[k];
 
 /* ================= 狀態 ================= */
+const K={tag:n=>window.Kit?Kit.tag(n):'',hide:(t,id,n)=>window.Kit?Kit.hideBtn(t,id,n):'',hist:(r,o)=>window.Kit?Kit.hist(r,o):''};
 let me=null, ok=false, D={plans:[],stores:[],visits:[],dues:[],coach:[],brands:[],pl:[],qsc:[]}, flash='', flashBad=false, armed=null, busy=false, saveT=null;
 function say(t,bad){flash=t;flashBad=!!bad;$('#flash').innerHTML=t?`<div class="msg ${bad?'bad':''}">${esc(t)}</div>`:''}
 async function q(p,what){const r=await p; if(r.error){say((what||'存檔')+'失敗：'+r.error.message+'。請重新整理後再試一次，還是不行就把這段訊息傳給 Claude。',true); throw r.error} return r.data}
@@ -373,14 +374,16 @@ function vHome(){
   const act=D.stores.filter(s=>s.status==='營運中'||s.status==='輔導改善'), hs=act.map(s=>({s,h:storeHealth(s)}));
   const bad=hs.filter(x=>x.h.lv==='bad'), owe=hs.reduce((a,x)=>a+x.h.owe,0);
   const stat=(n,l,a)=>`<div class="stat ${a&&n?'alert':''}"><b>${n}</b><span>${l}</span></div>`;
-  const plans=D.plans.map(p=>{const rd=readiness(p), n=D.stores.filter(s=>s.plan_id===p.id&&s.status!=='解約／結束').length, nb=hs.filter(x=>x.s.plan_id===p.id&&x.h.lv==='bad').length;
-    return `<a class="cl ${rd.lv==='good'?'green':rd.lv==='warn'?'yellow':rd.lv==='bad'?'red':''}" href="#p=${p.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(p.name)}</h3><span class="pill mute">${esc(p.status)}</span></div>
+  const LP=D.plans.filter(p=>!p.board_hidden_at);
+  const plans=LP.map(p=>{const rd=readiness(p), n=D.stores.filter(s=>s.plan_id===p.id&&s.status!=='解約／結束').length, nb=hs.filter(x=>x.s.plan_id===p.id&&x.h.lv==='bad').length;
+    return `<div class="kit-hw"><a class="cl ${rd.lv==='good'?'green':rd.lv==='warn'?'yellow':rd.lv==='bad'?'red':''}" href="#p=${p.id}"><div class="row" style="margin:0;justify-content:space-between"><h3>${esc(p.name)}${K.tag(p.name)}</h3><span class="pill mute">${esc(p.status)}</span></div>
       <div class="dim" style="grid-template-columns:72px 1fr 46px"><span>準備度</span><div class="bar ${rd.lv}"><i style="width:${rd.answered?rd.pct:0}%"></i></div><b>${rd.answered?rd.pct+'%':'—'}</b></div>
-      <ul><li>${esc(stageOf((+P(p).now.direct||0)+(+P(p).now.fr||0)).k)}｜${esc(P(p).now.fmt)}｜${esc(rd.verdict)}</li><li>${esc(P(p).model.type)}｜門市 ${n} 家${nb?`｜<b style="color:var(--bad)">${nb} 家要處理</b>`:''}</li></ul></a>`}).join('');
-  return `<div class="stats">${stat(D.plans.length,'加盟方案')}${stat(act.length,'營運中門市')}${stat(bad.length,'要處理的門市',true)}<div class="stat ${owe?'alert':''}"><b>${money(owe)}</b><span>未繳權利金＋行銷基金</span></div></div>
+      <ul><li>${esc(stageOf((+P(p).now.direct||0)+(+P(p).now.fr||0)).k)}｜${esc(P(p).now.fmt)}｜${esc(rd.verdict)}</li><li>${esc(P(p).model.type)}｜門市 ${n} 家${nb?`｜<b style="color:var(--bad)">${nb} 家要處理</b>`:''}</li></ul></a>${K.hide('fr_plans',p.id,p.name)}</div>`}).join('');
+  return `<div class="stats">${stat(LP.length,'加盟方案')}${stat(act.length,'營運中門市')}${stat(bad.length,'要處理的門市',true)}<div class="stat ${owe?'alert':''}"><b>${money(owe)}</b><span>未繳權利金＋行銷基金</span></div></div>
   ${bad.length?`<div class="card"><h2>要處理的門市</h2>${bad.map(x=>`<div class="item"><a href="#s=${x.s.id}"><b>${esc(x.s.name)}</b></a> <span class="note">${esc((D.plans.find(p=>p.id===x.s.plan_id)||{}).name||'')}</span><div class="meta">${x.h.why.map(esc).join('｜')}</div></div>`).join('')}</div>`:''}
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">加盟方案</h2><a class="btn pri" href="#new">＋ 新增加盟方案</a></div>
-  ${D.plans.length?`<div class="clients" style="margin-top:12px">${plans}</div>`:`<div class="card"><p class="sub">還沒有加盟方案。按「新增加盟方案」，先幫客戶做加盟準備度健檢。</p></div>`}
+  ${LP.length?`<div class="clients" style="margin-top:12px">${plans}</div>`:`<div class="card"><p class="sub">${D.plans.length?'清單是空的，收起來的方案在下方歷史紀錄。':'還沒有加盟方案。按「新增加盟方案」，先幫客戶做加盟準備度健檢。'}</p></div>`}
+  ${K.hist(D.plans.filter(p=>p.board_hidden_at),{table:'fr_plans',name:p=>p.name,sub:p=>p.status,href:p=>'#p='+p.id})}
   <p class="note">流程：⓪ 業主現況與階段 → ① 準備度健檢 → ② 模式與條件 → ③ 試算回本與總部收入 → ④ 合約與揭露書 → ⑤ 招募加盟主 → ⑥ 督導加盟店 → ⑦ 路線圖與報告。</p>`;
 }
 function linkFields(p){
@@ -827,6 +830,6 @@ sbc.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT') load() 
 load();
 </script>
 <script src="../kit/kit.js"></script>
-<script>window.Kit&&Kit.init({tool:'franchise',sb:sbc})</script>
+<script>window.Kit&&Kit.init({tool:'franchise',sb:sbc,hist:(t,id,v)=>{const r=D.plans.find(x=>x.id===id); if(r) r.board_hidden_at=v; render()}})</script>
 </body>
 </html>
