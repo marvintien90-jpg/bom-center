@@ -56,15 +56,14 @@ async function allTabs(pg,label){ const ids=await pg.$$eval('#nav [data-tab]',bs
     ok(/牛五花肉片\s+5\.5 公斤\s+10 公斤\s+0 公斤\s+15\.5 公斤/.test(t),'實際用量＝期初 5.5＋進貨 10−期末 0');
     ok(t.includes('用太少'),'差異超過 10% 標示');
     await fill(pg,'#iv-vrev','500000'); t=await main(pg); ok(t.includes('實際食材成本率'),'填營業額後顯示成本率');
-    await tab(pg,'brands'); ok(await pg.$('[data-plink="b1"]'),'品牌管理有對應損益分析選單');
-    const opt=await pg.$$eval('[data-plink="b1"] option',os=>os.map(o=>o.value).find(v=>v.includes('中山店'))); await pg.selectOption('[data-plink="b1"]',opt); await sleep(300);
-    ok(await pg.evaluate(()=>window.__db.bom_pl_link.length===1&&window.__db.bom_pl_link[0].store_name==='中山店'),'選擇後寫入對應');
+    await pg.evaluate(async()=>{ window.__db.bom_pl_link.push({brand_id:'b1',client_name:'測試客戶',brand_name:'測試石鍋',store_name:'中山店'}); await plLoad(); render() });
+    ok(await pg.evaluate(()=>!['brands','admin','annc'].some(k=>V[k]||LAB[k])),'管理頁已搬出 BOM');
     await tab(pg,'pl'); t=await main(pg); ok(t.includes('損益數字來自損益分析中心')&&t.includes('測試客戶／測試石鍋／中山店'),'損益趨勢改讀損益中心並註明來源');
     ok(await pg.$$eval('#main [data-p^="periods."]',es=>es.length>0&&es.every(e=>e.disabled)),'對應後損益數字不能在 BOM 改');
     await pg.evaluate(()=>{ touch(); }); await sleep(1300); ok(await pg.evaluate(()=>(window.__db.bom_brands[0].data.periods||[]).length===0),'存檔不會把損益中心的數字寫進品牌資料');
     await tab(pg,'var'); t=await main(pg); ok(t.includes('帶入損益表營業額 $520,000（10月）'),'用量差異可帶入損益表營業額');
     await pg.evaluate(()=>document.querySelector('[data-varpl]').click()); await sleep(150); t=await main(pg); ok(t.includes('實際食材成本率'),'帶入後顯示實際成本率');
-    await tab(pg,'brands'); await pg.selectOption('[data-plink="b1"]',''); await sleep(300); ok(await pg.evaluate(()=>window.__db.bom_pl_link.length===0),'可取消對應');
+    await pg.evaluate(async()=>{ window.__db.bom_pl_link.length=0; await plLoad(); render() });
     await tab(pg,'pl'); t=await main(pg); ok(!t.includes('損益數字來自損益分析中心'),'取消後恢復原本資料');
     await allTabs(pg,'管理員'); ok(!errs.length,'沒有頁面錯誤'+(errs.length?'：'+errs.join(' | '):'')); }
   /* 進階版可編輯業主 */

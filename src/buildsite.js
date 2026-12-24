@@ -4,7 +4,7 @@ rep("function render(){","function renderApp(){");
 /* 換頁要留在瀏覽器的上一頁／下一頁 */ rep("try{history.replaceState(null,'','#'+tab)}catch(x){} render(); return}","try{if(location.hash!=='#'+tab) history.pushState(null,'','#'+tab)}catch(x){} render(); return}");
 rep("else { try{localStorage.setItem('bom-brands',JSON.stringify(brands))}catch(x){} }","else siteDeleteBrand(id);");
 rep("else saveLocalVers(); render(); return }","else siteDeleteVer(id); render(); return }");
-/* btnNew 改走品牌管理 */ rep("if(t.id==='btnNew'||d.newbrand){ const id=uid('b'); brands[id]=norm(blank('新品牌 '+(Object.keys(brands).length+1))); cur=id; tab='ing'; touch(); render(); return }","if(t.id==='btnNew'||d.newbrand){ tab='brands'; armed=null; render(); const f=document.getElementById('nbName'); if(f) f.focus(); return }");
+/* btnNew 改到「客戶與帳號」 */ rep("if(t.id==='btnNew'||d.newbrand){ const id=uid('b'); brands[id]=norm(blank('新品牌 '+(Object.keys(brands).length+1))); cur=id; tab='ing'; touch(); render(); return }","if(t.id==='btnNew'||d.newbrand){ location.href='portal/clients/#new'; return }");
 { const a=h.indexOf('<div class="wrap">'), b=h.indexOf('<script src="https://cdnjs'); if(a<0||b<0) throw new Error('layout');
 h=h.slice(0,a)+`<div class="shell bare" id="shell">
   <aside id="side" aria-label="主選單">
@@ -12,7 +12,7 @@ h=h.slice(0,a)+`<div class="shell bare" id="shell">
     <div class="sidebrand" id="brandbar">
       <label for="brandSel">目前品牌</label>
       <select id="brandSel"></select>
-      <div class="brandbar"><button id="btnNew">新增品牌</button><button id="btnCopy">複製品牌</button></div>
+      <div class="brandbar"><button id="btnNew">新增客戶或品牌</button><button id="btnCopy">複製品牌</button></div>
     </div>
     <nav id="nav" aria-label="功能選單"></nav>
     <div id="userbar"></div>

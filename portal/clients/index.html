@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客戶與帳號｜餐策雲 DineOS</title>
+<link rel="stylesheet" href="../../consult/kit/kit.css" data-kit>
+<style>
+:root{--bg:#f2f4f3;--panel:#fff;--line:#e0e5e2;--fg:#16201c;--mute:#5d6a65;--accent:#0f6b5c;--accent-soft:#dcefea;--on-accent:#fff;
+  --good:#1d7a46;--good-bg:#dff3e6;--warn:#8a5a00;--warn-bg:#fbeecb;--bad:#b3261e;--bad-bg:#fbe1de;--field:#f6f8f7;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101614;--panel:#18201d;--line:#2a3632;--fg:#e7eeeb;--mute:#98a7a1;--accent:#4fc3ad;--accent-soft:#1d3a34;--on-accent:#08201b;
+  --good:#6fd396;--good-bg:#173524;--warn:#f0c15a;--warn-bg:#3a2e10;--bad:#ff8f86;--bad-bg:#40201d;--field:#141c19;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--sans)}
+h1{font-size:26px;margin:0;line-height:1.3}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:18px 0 6px}a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding:26px 20px 64px}
+.sub{color:var(--mute);margin:0 0 12px}.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.top{display:flex;justify-content:space-between;gap:12px 20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+button,a.btn{font:inherit;font-size:14px;min-height:38px;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:9px;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,a.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button:disabled{opacity:.6}button.del.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs a{padding:8px 14px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent}.tabs a.on{color:var(--fg);border-color:var(--accent);font-weight:600}
+input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
+label.f{display:block;font-size:13px;color:var(--mute)}label.f>*{margin-top:3px;color:var(--fg);font-size:15px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer}
+.ck input{margin-top:3px}.ck small{display:block;color:var(--mute);font-size:12.5px;line-height:1.5}.ck small.w{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.mute{background:var(--field);color:var(--mute);border:1px solid var(--line)}
+.kp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.kp button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.it{padding:0;overflow:hidden}.hd{width:100%;border:0;border-radius:0;background:none;text-align:left;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.9fr);gap:8px 16px;align-items:center}
+.hd b{font-size:16px;overflow-wrap:anywhere}.hd small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}.bd{border-top:1px solid var(--line);padding:16px 18px 18px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px}.okbox{background:var(--good-bg);border-radius:12px;padding:16px;margin:0 0 14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12.5px;color:var(--mute)}
+.br{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+pre{white-space:pre-wrap;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0;overflow-wrap:anywhere}
+@media (max-width:760px){.hd,.br{grid-template-columns:minmax(0,1fr)}h1{font-size:22px}.wrap{padding:18px 14px 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>客戶與帳號</h1><p class="sub" style="margin:2px 0 0">建立客戶、開通帳號、管理品牌與公告，都在這一頁完成。</p></div><a class="btn pri" href="#new" id="btnNew" hidden>＋ 新增客戶</a></div>
+  <div id="flash"></div><div id="app"><p class="sub">讀取中…</p></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPA_URL='https://thxqncpkkzmpktwuvzvz.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoeHFuY3Bra3ptcGt0d3V2enZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0MTMyODcsImV4cCI6MjEwNjk4OTI4N30.cDjeuOxx2UZLrOWYcNhqy4dO2cdznscJ7CWr0DZGZ2g';
+const BOM=new URL('../../',location.href.split('#')[0]).href, PL='https://marvintien90-jpg.github.io/pl-center/', PORTAL=BOM+'portal/', SITE='https://marvintien90-jpg.github.io/bom-center/';
+const sbc=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10), plus=n=>new Date(Date.now()+8*3600e3+n*864e5).toISOString().slice(0,10);
+const tm=x=>x?new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+const ST={pending:['等你開通','warn'],active:['使用中','good'],suspended:['停權','bad'],rejected:['不開通','mute'],invited:['等客戶註冊','mute']};
+const SUBS={trial:'試用中',active:'訂閱中',past_due:'扣款失敗',canceled:'已取消續訂',expired:'已到期',comp:'免費招待'};
+const ERR={CLIENT_ADMIN_ONLY:'只有管理員能操作，請重新登入管理員帳號。',CLIENT_NEED_NAME:'請填寫公司名稱與品牌名稱。',CLIENT_BRAND_EXISTS:'BOM 已經有同名品牌。請改品牌名稱，或在「BOM 品牌」選既有的那一個。',CLIENT_NO_SOURCE:'找不到要複製的品牌，請重新整理後再試。',CLIENT_NO_BRAND:'找不到這個品牌，請重新整理後再試。',
+  CLIENT_INVITE_EXISTS:'這個 Email 已經有預留設定，請到客戶清單修改或取消後再建。',CLIENT_NO_USER:'找不到這個帳號，請重新整理後再試。',CLIENT_ADMIN_LOCKED:'管理員帳號不能在這裡修改。',CLIENT_BRAND_IN_SUB:'這個品牌還連著訂閱，不能封存。請先到訂閱管理處理。',
+  SUB_CLIENT_TAKEN:'這個損益客戶已經有訂閱了。',SUB_EXISTS:'這個帳號已經有訂閱了。',client_invites_email_check:'Email 格式不正確，請檢查有沒有打錯。'};
+const errMsg=e=>{const m=(e&&e.message)||''; const k=Object.keys(ERR).find(x=>m.includes(x)); if(k) return ERR[k]; if(/admin_|client_invites|schema cache|does not exist/i.test(m)) return '資料庫還沒更新，這個功能要等資料庫更新後才能用。'; if(/fetch|network/i.test(m)) return '連不上伺服器，請確認網路後再試一次。'; return '沒有成功：'+m.slice(0,90)};
+const BLANK={settings:{defaultMarkup:15,targetRate:35,franchiseStores:1,directStores:0,logisticsPct:3,cycleDays:3,safetyPct:10,daysPerMonth:30},ingredients:[],semis:[],items:[]};
+let me=null, ok=false, D={}, dbOk=true, armed=null, filt='all', q='', done=null, annE=null, annWho=null;
+const say=(t,bad)=>{ if(window.Kit&&Kit.toast) Kit.toast(t,bad?'bad':'ok'); $('#flash').innerHTML=`<div class="msg ${bad?'bad':''}" role="status">${esc(t)}</div>` };
+const get=async(p,d=[])=>{try{const r=await p; return r.error?Object.assign(d,{err:r.error}):(r.data??d)}catch(e){return Object.assign(d,{err:e})}};
+const need=async p=>{const r=await p; if(r.error) throw r.error; return r.data};
+
+async function load(){
+  const {data:{session}}=await sbc.auth.getSession(); me=session&&session.user||null; ok=false;
+  if(me){ const p=await sbc.from('bom_profiles').select('*').eq('user_id',me.id).maybeSingle(); ok=!!(p.data&&p.data.role==='admin'&&p.data.status==='active') }
+  if(ok) await loadAll(); render();
+}
+async function loadAll(){
+  const f=(t,c='*')=>get(sbc.from(t).select(c));
+  const [bom,pl,acc,pla,subs,grants,inv,brands,links,coach,plans,anns,reads,rems,pub,ents,arch]=await Promise.all([f('bom_profiles'),f('pl_profiles'),f('bom_brand_access'),f('pl_access'),f('sub_subscriptions'),f('sub_module_grants'),f('client_invites'),
+    f('bom_brands','id,name,updated_at,updated_by_email'),f('bom_pl_link'),f('coach_clients','id,name,brand_id,pl_client,email'),f('sub_plans','code,name,sort'),f('bom_announcements'),f('bom_announcement_reads'),f('bom_announcement_reminders'),f('bom_public_settings'),get(sbc.rpc('bom_pl_entities')),get(sbc.rpc('admin_archive_list'))]);
+  dbOk=!inv.err; D={bom,pl,acc,pla,subs,grants,inv,brands:brands.slice().sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')),links,coach,plans:plans.slice().sort((a,b)=>a.sort-b.sort),anns:anns.slice().sort((a,b)=>a.starts_at<b.starts_at?1:-1),reads,rems,pub:pub[0]||{},ents,arch};
+  const M={}, add=(r,k)=>{ if(r.role==='admin') return; (M[r.user_id]=M[r.user_id]||{id:r.user_id,email:r.email,name:r.display_name})[k]=r; if(!M[r.user_id].name) M[r.user_id].name=r.display_name };
+  bom.forEach(r=>add(r,'bom')); pl.forEach(r=>add(r,'pl'));
+  D.people=Object.values(M).map(r=>{ r.sub=subs.find(s=>s.user_id===r.id); r.inv=inv.find(i=>i.email===String(r.email).toLowerCase()); r.brands=acc.filter(a=>a.user_id===r.id).map(a=>a.brand_id); r.scopes=pla.filter(a=>a.user_id===r.id).map(a=>({client:a.client_name,brand:a.brand_name,store:a.store_name||null}));
+    r.hr=grants.some(g=>g.user_id===r.id&&g.module==='hr'); const s=[r.bom&&r.bom.status,r.pl&&r.pl.status].filter(Boolean); r.st=s.includes('active')?'active':s.includes('pending')?'pending':s.includes('suspended')?'suspended':'rejected'; r.name=(r.sub&&r.sub.company)||r.name||r.email; return r });
+  inv.filter(i=>!D.people.some(p=>String(p.email).toLowerCase()===i.email)).forEach(i=>D.people.push({id:'inv:'+i.email,email:i.email,name:i.display_name||i.email,inv:i,st:'invited',brands:i.settings.brands||[],scopes:i.settings.scopes||[],hr:!!i.settings.hr,only:true}));
+}
+const sk=s=>JSON.stringify([s.client,s.brand,s.store||null]), sn=s=>[s.client,s.brand===s.client?'':s.brand,s.store||'全部門市'].filter(Boolean).join('／'), bn=id=>(D.brands.find(b=>b.id===id)||{}).name||'（已移除的品牌）';
+/* 同一份損益還有誰看得到（同客戶＋同品牌，門市範圍有重疊） */
+const others=(r,s)=>D.people.filter(p=>p.id!==r.id&&!p.only&&p.pl&&p.pl.status==='active'&&p.scopes.some(x=>x.client===s.client&&x.brand===s.brand&&(!x.store||!s.store||x.store===s.store)));
+const exp=r=>r.bom&&r.bom.expires_on||r.pl&&r.pl.expires_on||'';
+
+/* ---------- 客戶清單 ---------- */
+const FL=[['all','全部',()=>true],['pending','等你開通',r=>r.st==='pending'],['invited','等客戶註冊',r=>r.st==='invited'],['soon','30 天內到期',r=>r.st==='active'&&exp(r)&&exp(r)<=plus(30)],['off','停權或不開通',r=>r.st==='suspended'||r.st==='rejected']];
+function vList(sel){
+  const ORD={pending:0,invited:1,active:2,suspended:3,rejected:4}, rows=D.people.filter(FL.find(f=>f[0]===filt)[2]).filter(r=>!q||(r.name+' '+r.email+' '+r.brands.map(bn).join(' ')).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>ORD[a.st]-ORD[b.st]||a.name.localeCompare(b.name,'zh-Hant'));
+  return `<div class="kp">${FL.map(f=>`<button type="button" data-filt="${f[0]}" aria-pressed="${filt===f[0]}">${f[1]} ${D.people.filter(f[2]).length}</button>`).join('')}</div>
+  <input id="q" type="search" placeholder="搜尋客戶、Email 或品牌" aria-label="搜尋客戶" value="${esc(q)}" style="max-width:340px;margin-bottom:14px"><div id="rows">${rows.map(r=>item(r,sel===r.id)).join('')||`<div class="card"><h2>${D.people.length?'找不到符合的客戶':'還沒有客戶'}</h2><p class="sub">${D.people.length?'換個關鍵字，或按「全部」。':'按右上角「新增客戶」，填一張表就能建好品牌和帳號。'}</p></div>`}</div>`;
+}
+function item(r,open){
+  const s=ST[r.st], on=(l,p)=>`<span class="pill ${p&&p.status==='active'?'good':p&&p.status==='pending'?'warn':'mute'}">${l}${p&&p.status==='active'?'':p&&p.status==='pending'?' 待開通':' 未開'}</span>`, sh=r.st==='active'&&r.pl&&r.pl.status==='active'&&r.scopes.some(x=>others(r,x).length);
+  return `<article class="card it"><button type="button" class="hd kit-calm" data-open="${esc(r.id)}" aria-expanded="${open}"><span><b>${esc(r.name)}</b><small>${esc(r.email)}</small></span><span><small>${r.brands.length?esc(r.brands.map(bn).join('、')):r.scopes.length?esc([...new Set(r.scopes.map(x=>x.brand))].join('、')):'還沒指派品牌'}</small></span>
+   <span class="pills"><span class="pill ${s[1]}">${s[0]}</span>${r.only?'':on('BOM',r.bom)+on('損益',r.pl)}${sh?'<span class="pill warn">損益與其他帳號共用</span>':''}<span class="pill mute">${exp(r)?'到 '+esc(exp(r)):r.only?'預留':'不限期'}</span></span></button>${open?`<div class="bd">${card(r)}</div>`:''}</article>`;
+}
+function card(r){
+  const pre=r.inv&&(r.only||r.st==='pending')?r.inv.settings:null, b=r.bom||{}, p=r.pl||{}, act=r.st==='active';
+  const v={plan:pre?pre.plan:b.plan||'basic',access:pre?pre.access:b.access||p.access||'edit',exp:pre?pre.expires_on||'':exp(r),note:pre?pre.note||'':b.note||p.note||'',bom:pre?!!pre.bom:act?b.status==='active':r.brands.length>0||!r.pl,pl:pre?!!pre.pl:act?p.status==='active':r.scopes.length>0,hr:pre?!!pre.hr:r.hr,brands:pre?pre.brands||[]:r.brands,scopes:pre?pre.scopes||[]:r.scopes};
+  const diff=act&&b.status==='active'&&p.status==='active'&&(((b.expires_on||'')!==(p.expires_on||''))||b.access!==p.access);
+  const S=new Map(); D.ents.forEach(e=>{ const whole={client:e.client,brand:e.brand,store:null}; S.set(sk(whole),whole); if(D.ents.filter(x=>x.client===e.client&&x.brand===e.brand).length>1) S.set(sk(e),{client:e.client,brand:e.brand,store:e.store||null}) }); v.scopes.forEach(s=>S.set(sk(s),s));
+  const has=new Set(v.scopes.map(sk)), sys=(id,on,t,d)=>`<label class="ck"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${t}<small>${d}</small></span></label>`;
+  const steps=r.only?`<div class="warnbox">客戶還沒註冊。設定已經預留，把註冊說明傳給他就好；他註冊後，這裡會變成「等你開通」。</div>`:pre?`<div class="warnbox">你之前預留的設定已經帶入，確認後按「開通並寄通知信」。</div>`:'';
+  return `${steps}${diff?`<div class="warnbox">目前 BOM（${esc(b.expires_on||'不限期')}）和損益中心（${esc(p.expires_on||'不限期')}）的期限或權限不同，按儲存後會統一成下面的設定。</div>`:''}
+  <form data-save="${esc(r.id)}"><h3 style="margin-top:0">可以用哪些系統</h3><div class="g">${sys('a_bom',v.bom,'BOM 運算中心','食材、配方、成本、庫存')}${sys('a_pl',v.pl,'損益分析中心','每月損益與門市比較')}${sys('a_hr',v.hr,'人資與勞基法（加開）','訂閱方案有包含時不用勾')}</div>
+  <h3>方案與期限（BOM 和損益一起套用）</h3><div class="g">${r.only?'':`<label class="f">狀態<select id="a_st">${['pending','active','suspended','rejected'].map(k=>`<option value="${k}" ${r.st===k?'selected':''}>${ST[k][0]}</option>`).join('')}</select></label>`}
+   <label class="f">方案<select id="a_plan"><option value="basic" ${v.plan==='basic'?'selected':''}>基本版</option><option value="pro" ${v.plan==='pro'?'selected':''}>進階版</option></select></label>
+   <label class="f">權限<select id="a_ac"><option value="edit" ${v.access==='edit'?'selected':''}>可編輯</option><option value="view" ${v.access==='view'?'selected':''}>只能看</option></select></label>
+   <label class="f">到期日（留空＝不限期）<input type="date" id="a_ex" value="${esc(v.exp)}"></label></div>${r.sub?`<p class="note">這位客戶有訂閱，扣款或換方案時，方案與期限會自動改成訂閱的內容。</p>`:''}
+  <h3>BOM 品牌</h3><div class="g">${D.brands.map(x=>`<label class="ck"><input type="checkbox" data-b="${esc(x.id)}" ${v.brands.includes(x.id)?'checked':''}><span>${esc(x.name)}</span></label>`).join('')||'<p class="note">還沒有品牌。</p>'}</div>
+  <h3>看得到哪些損益</h3><div class="g">${[...S.values()].map(s=>{const o=others(r,s); return `<label class="ck"><input type="checkbox" data-s="${esc(sk(s))}" ${has.has(sk(s))?'checked':''}><span>${esc(sn(s))}${o.length&&has.has(sk(s))?`<small class="w">也看得到的帳號：${esc(o.map(x=>x.name).join('、'))}</small>`:''}</span></label>`}).join('')||'<p class="note">損益中心還沒有資料。</p>'}</div>
+  <h3>備註</h3><input id="a_note" aria-label="備註" maxlength="500" value="${esc(v.note)}" placeholder="例如：10/10 已匯款年費">
+  <div class="row">${r.only?`<button class="pri" type="submit">儲存預留設定</button><button type="button" data-copyinv="${esc(r.id)}">複製註冊說明</button><button type="button" class="del ${armed==='i:'+r.email?'armed':''}" data-uninv="${esc(r.email)}">${armed==='i:'+r.email?'確定取消':'取消預留'}</button>`
+   :`${r.st==='pending'?'<button class="pri" type="submit" data-go="active">開通並寄通知信</button><button type="submit">只儲存，先不開通</button>':'<button class="pri" type="submit">儲存</button>'}${act&&r.bom&&r.bom.status==='active'?`<button type="button" data-mail="bom_send_change|${esc(r.id)}">寄異動通知</button><button type="button" data-mail="bom_send_approval|${esc(r.id)}">重寄開通信</button>`:''}`}</div>
+  ${r.only?'':'<label class="ck" style="margin-top:12px"><input type="checkbox" id="a_mail" checked><span>開通或停權時寄信通知客戶<small>只改方案、期限或品牌時不會自動寄信。</small></span></label>'}</form>
+  ${r.only?'':`<h3>訂閱與輔導</h3><div class="row" style="margin-top:0">${r.sub?`<span class="pill good">${esc(SUBS[r.sub.status]||r.sub.status)}</span><a class="btn" href="${BOM}member/">到訂閱管理</a>`:`<select id="s_plan" aria-label="訂閱方案" style="width:auto">${D.plans.map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('')}</select><button type="button" data-sub="trial|${esc(r.id)}">開始試用</button><button type="button" data-sub="comp|${esc(r.id)}">設為免費招待</button>`}
+   ${(()=>{const c=D.coach.find(x=>r.brands.includes(x.brand_id)||(x.email&&x.email.toLowerCase()===String(r.email).toLowerCase())); return c?`<a class="btn" href="${BOM}consult/#c=${c.id}">打開輔導檔案</a>`:''})()}</div>`}`;
+}
+function grab(){ const c=s=>!!($(s)&&$(s).checked), l=(a)=>[...document.querySelectorAll(`[data-${a}]:checked`)].map(x=>x.dataset[a]);
+  return {bom:c('#a_bom'),pl:c('#a_pl'),hr:c('#a_hr'),plan:$('#a_plan').value,access:$('#a_ac').value,expires_on:$('#a_ex').value||null,note:$('#a_note').value.trim(),brands:l('b'),scopes:l('s').map(x=>{const [client,brand,store]=JSON.parse(x);return {client,brand,store}})} }
+
+/* ---------- 新增客戶 ---------- */
+const invText=(n)=>`您好，${n} 的餐策雲帳號已經準備好了。\n1. 打開 ${SITE}\n2. 按「註冊新帳號」，請用這個 Email 註冊\n3. 到信箱點驗證信\n完成後我會幫您開通，開通時您會收到通知信。`;
+function vNew(){
+  if(done) return `<div class="okbox"><h2>「${esc(done.brand)}」建好了</h2><ul style="margin:6px 0 0;padding-left:20px">${done.brand_id?'<li>BOM 品牌已建立並連好</li>':''}${done.pl?'<li>損益範圍已設定；上傳損益表時，客戶名稱請填「'+esc(done.company)+'」、品牌填「'+esc(done.brand)+'」</li>':''}${done.coach_id?'<li>營運輔導檔案已建立</li>':''}<li>${({activated:'帳號已開通'+(done.mail?'，通知信已送出':''),ready:'設定已帶入，等你開通',invited:'設定已預留，等客戶註冊',none:'沒有填 Email，之後可以再加帳號'})[done.account]}</li></ul>
+   ${done.account==='invited'?`<h3>下一步：把這段傳給客戶</h3><pre id="invt">${esc(invText(done.company)+'\n註冊用的 Email：'+done.email)}</pre>`:''}<div class="row">${done.account==='invited'?'<button class="pri" type="button" data-copy="#invt">複製這段文字</button>':''}${done.brand_id?`<a class="btn" href="${BOM}#home&b=${encodeURIComponent(done.brand_id)}">打開 BOM 品牌</a>`:''}${done.pl?`<a class="btn" href="${PL}#upload">上傳損益表</a>`:''}<a class="btn" href="#list">回客戶清單</a><button type="button" data-again="1">再新增一位</button></div></div>`;
+  const cl=[...new Set(D.ents.map(e=>e.client))], br=[...new Set(D.ents.map(e=>e.brand))];
+  return `<form id="newf" class="card"><h2>1. 客戶是誰</h2><div class="g"><label class="f">公司或業主名稱<input id="n_co" required maxlength="60" list="dl_c" placeholder="例如：一級棒讚企業社"></label><label class="f">品牌名稱<input id="n_br" required maxlength="60" list="dl_b" placeholder="例如：一級棒讚"></label>
+   <label class="f">客戶 Email（登入用，可以之後再填）<input id="n_em" type="email" maxlength="200" placeholder="name@example.com"></label></div><datalist id="dl_c">${cl.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dl_b">${br.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><p class="note" id="emHint">損益中心已經有這位客戶的資料時，名稱請從選單挑，才會自動連上。</p>
+   <h2 style="margin-top:22px">2. 要準備哪些</h2><div class="g"><label class="ck"><input type="checkbox" id="n_bom" checked><span>BOM 運算中心<small>建立品牌並連好</small></span></label><label class="ck"><input type="checkbox" id="n_pl" checked><span>損益分析中心<small>設定這位客戶看得到的範圍</small></span></label><label class="ck"><input type="checkbox" id="n_hr"><span>人資與勞基法<small>額外加開</small></span></label><label class="ck"><input type="checkbox" id="n_coach"><span>營運輔導檔案<small>加到顧問工作台</small></span></label></div>
+   <div class="g" style="margin-top:12px" id="bomOpt"><label class="f">BOM 品牌<select id="n_src"><option value="blank">建立空白品牌</option>${D.brands.map(b=>`<option value="use:${esc(b.id)}">使用既有的「${esc(b.name)}」</option>`).join('')}${D.brands.map(b=>`<option value="copy:${esc(b.id)}">複製「${esc(b.name)}」的資料</option>`).join('')}</select></label></div>
+   <div class="g" style="margin-top:12px" id="coachOpt" hidden><label class="f">聯絡人<input id="n_ct" maxlength="60"></label><label class="f">電話<input id="n_ph" maxlength="30"></label><label class="f">店數<input id="n_n" type="number" min="1" max="999" value="1"></label></div>
+   <h2 style="margin-top:22px">3. 方案與期限</h2><div class="g"><label class="f">方案<select id="n_plan"><option value="basic">基本版</option><option value="pro" selected>進階版</option></select></label><label class="f">權限<select id="n_ac"><option value="edit">可編輯</option><option value="view">只能看</option></select></label><label class="f">到期日（留空＝不限期）<input type="date" id="n_ex"></label><label class="f">備註<input id="n_note" maxlength="500" placeholder="付款紀錄等"></label></div>
+   <label class="ck" id="actBox" style="margin-top:14px" hidden><input type="checkbox" id="n_act" checked><span>建好後直接開通，並寄通知信給客戶<small>這個 Email 已經註冊過，可以馬上開通。</small></span></label>
+   <div class="row"><button class="pri" type="submit">建立客戶</button><a class="btn" href="#list">取消</a></div></form>`;
+}
+const findP=em=>D.people.find(p=>!p.only&&String(p.email).toLowerCase()===em.trim().toLowerCase());
+
+/* ---------- 品牌 ---------- */
+function vBrands(){
+  const E=[]; const seen=new Set(); D.ents.forEach(e=>{const w={client:e.client,brand:e.brand,store:null}; if(!seen.has(sk(w))){seen.add(sk(w)); E.push(w)} E.push({client:e.client,brand:e.brand,store:e.store||null})});
+  return `<div class="card"><h2>BOM 品牌</h2><p class="sub">名稱直接改就會存。要新增品牌，請用右上角「新增客戶」。</p>${D.brands.map(b=>{ const l=D.links.find(x=>x.brand_id===b.id), cur=l?sk({client:l.client_name,brand:l.brand_name,store:l.store_name}):'', os=D.people.filter(p=>p.brands.includes(b.id)), k='b:'+b.id, op=new Map(E.map(s=>[sk(s),sn(s)])); if(cur&&!op.has(cur)) op.set(cur,sn({client:l.client_name,brand:l.brand_name,store:l.store_name})+'（還沒有損益資料）');
+   return `<div class="br"><input data-ren="${esc(b.id)}" value="${esc(b.name)}" maxlength="60" aria-label="品牌名稱"><select data-link="${esc(b.id)}" aria-label="對應的損益"><option value="">不對應損益</option>${[...op].map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>損益：${esc(t)}</option>`).join('')}</select><span>${os.length?os.map(p=>esc(p.name)).join('、'):'<span class="pill warn">沒有客戶使用</span>'}</span><span class="pills"><a class="btn" href="${BOM}#home&b=${encodeURIComponent(b.id)}">開啟</a><button type="button" class="del ${armed===k?'armed':''}" data-arc="${esc(b.id)}">${armed===k?'確定封存':'封存'}</button></span></div>`}).join('')||'<p>還沒有品牌。</p>'}<p class="note">封存會把品牌和它的進貨、盤點等資料一起收起來，不會刪除，下面可以還原。要交接資料，先按「開啟」，再按右上角「匯出 Excel」。</p></div>
+  <div class="card"><h2>封存區</h2>${D.arch.map(a=>`<div class="row" style="justify-content:space-between;margin-top:8px"><span><b>${esc((a.names||[]).join('、'))}</b><br><span class="note">${esc(tm(a.at))}封存，共 ${a.rows} 筆資料</span></span><button type="button" class="${armed==='r:'+a.batch?'pri':''}" data-res="${esc(a.batch)}">${armed==='r:'+a.batch?'確定還原':'還原'}</button></div>`).join('')||'<p class="sub">目前沒有封存的品牌。</p>'}</div>`;
+}
+
+/* ---------- 公告 ---------- */
+const AUD={public:'所有人（登入頁也看得到）',members:'全體業主',basic:'基本版業主',pro:'進階版業主'};
+const aSt=a=>{const n=Date.now(); return a.status==='draft'?['草稿','mute']:a.status==='archived'?['已封存','mute']:new Date(a.starts_at)>n?['排程中','warn']:a.ends_at&&new Date(a.ends_at)<=n?['已過期','mute']:['發布中','good']};
+const loc=x=>{ if(!x) return ''; const d=new Date(x); return isNaN(d)?'':new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16) };
+function vAnn(){ const e=annE||{}, cl=D.bom.filter(p=>p.role!=='admin'&&p.status==='active');
+  return `<form id="annf" class="card"><h2>${e.id?'編輯公告':'撰寫公告'}</h2><p class="sub">發布後會用跑馬燈顯示在 BOM 畫面上方。</p><label class="f">標題（建議 30 字內）<input id="an_t" maxlength="80" required value="${esc(e.title||'')}" placeholder="例如：系統維護通知"></label><label class="f" style="margin-top:12px">完整內容<textarea id="an_b" rows="5" maxlength="4000">${esc(e.body||'')}</textarea></label>
+   <div class="g" style="margin-top:12px"><label class="f">給誰看<select id="an_a">${Object.keys(AUD).map(k=>`<option value="${k}" ${(e.audience||'members')===k?'selected':''}>${AUD[k]}</option>`).join('')}</select></label><label class="f">開始顯示（留空＝立刻）<input type="datetime-local" id="an_s" value="${e.id?loc(e.starts_at):''}"></label><label class="f">結束顯示（留空＝到封存為止）<input type="datetime-local" id="an_e" value="${loc(e.ends_at)}"></label></div>
+   <div class="g" style="margin-top:12px"><label class="ck"><input type="checkbox" id="an_p" ${e.pinned?'checked':''}><span>置頂</span></label><label class="ck"><input type="checkbox" id="an_r" ${e.remind===false?'':'checked'}><span>滿 3 天沒讀，自動寄 Email 提醒</span></label></div>
+   <div class="row"><button class="pri" type="submit">${e.id?'儲存並發布':'發布'}</button><button type="submit" data-draft="1">存成草稿</button>${annE?'<button type="button" data-anc="new">清空重寫</button>':''}</div></form>
+  <div class="card"><h2>公告紀錄</h2>${D.anns.map(a=>{ const s=aSt(a), el=cl.filter(p=>a.audience==='basic'||a.audience==='pro'?p.plan===a.audience:true), rd=new Set(D.reads.filter(x=>x.announcement_id===a.id).map(x=>x.user_id)), un=el.filter(p=>!rd.has(p.user_id));
+   return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="pills"><span class="pill ${s[1]}">${s[0]}</span>${a.pinned?'<span class="pill mute">置頂</span>':''}<b>${esc(a.title)}</b></div><p class="note">${AUD[a.audience]}｜${esc(tm(a.starts_at))} 起${a.ends_at?'，到 '+esc(tm(a.ends_at)):''}</p><div class="row" style="margin-top:8px">${a.status==='draft'?'':`<button type="button" data-anc="who|${a.id}">已讀 ${el.length-un.length}／${el.length} 人</button>`}<button type="button" data-anc="edit|${a.id}">編輯</button><button type="button" data-anc="copy|${a.id}">複製</button><button type="button" data-anc="${a.status==='published'?'archived':'published'}|${a.id}">${a.status==='published'?'封存':a.status==='draft'?'發布':'重新發布'}</button></div>
+   ${annWho===a.id?`<p class="note">還沒讀：${un.map(p=>{const m=D.rems.find(x=>x.announcement_id===a.id&&x.user_id===p.user_id); return esc(p.display_name||p.email)+(m?'（'+esc(tm(m.sent_at))+' 已提醒）':'')}).join('、')||'沒有，全部都讀了'}</p>${s[0]==='發布中'&&un.length?`<div class="row"><button type="button" data-anc="remind|${a.id}">寄 Email 提醒這 ${un.length} 人</button></div>`:''}`:''}</div>`}).join('')||'<p class="sub">還沒有公告。</p>'}</div>` }
+function vLogin(){ const p=D.pub; return `<form id="pubf" class="card"><h2>登入頁內容</h2><p class="sub">這些內容會顯示在 BOM 登入頁的「方案與費用說明」，還沒登入的人也看得到。費用留空會顯示「請洽詢」。</p><div class="g">${[['line_url','LINE 官方帳號連結','https://lin.ee/…'],['basic_price','基本版費用','例如：每月 NT$2,500'],['pro_price','進階版費用','例如：每月 NT$3,500'],['intro','補充說明','例如：年繳享 9 折優惠']].map(f=>`<label class="f">${f[1]}<input id="p_${f[0]}" maxlength="200" value="${esc(p[f[0]]||'')}" placeholder="${f[2]}"></label>`).join('')}</div><div class="row"><button class="pri" type="submit">儲存</button></div></form>` }
+
+/* ---------- 畫面與操作 ---------- */
+const TAB=[['list','客戶'],['brands','品牌'],['annc','公告'],['login','登入頁內容']];
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1)); return h.startsWith('u=')?['list',h.slice(2)]:[({admin:'list'})[h]||h||'list',null]};
+function render(){
+  $('#btnNew').hidden=!ok;
+  if(!me){ $('#app').innerHTML=`<div class="card" style="max-width:460px"><h2>請先登入</h2><p class="sub">這一頁只有管理員能用。</p><a class="btn pri" href="${PORTAL}?next=clients">到入口登入</a></div>`; return }
+  if(!ok){ $('#app').innerHTML=`<div class="card" style="max-width:460px"><h2>這個帳號不是管理員</h2><p class="sub">目前登入的是 ${esc(me.email)}。請登出後改用管理員帳號。</p><button data-out="1">登出</button></div>`; return }
+  const [t,sel]=route(), V={list:()=>vList(sel),new:vNew,brands:vBrands,annc:vAnn,login:vLogin}; const k=V[t]?t:'list'; if(k!=='new') done=null; $('#btnNew').hidden=k==='new';
+  $('#app').innerHTML=(dbOk?'':'<div class="warnbox"><b>資料庫還沒更新。</b>現在可以查看，但新增客戶、儲存帳號和封存品牌要等更新後才能用。</div>')+(k==='new'?'':`<nav class="tabs">${TAB.map(x=>`<a href="#${x[0]}" class="${x[0]===k?'on':''}">${x[1]}${x[0]==='list'&&D.people.some(p=>p.st==='pending')?` <span class="pill warn">${D.people.filter(p=>p.st==='pending').length}</span>`:''}</a>`).join('')}</nav>`)+V[k]();
+}
+const busy=async(b,f)=>{ if(b) b.disabled=true; try{ await f() }catch(e){ say(errMsg(e),true) }finally{ if(b&&document.body.contains(b)) b.disabled=false } };
+const again=async t=>{ await loadAll(); armed=null; render(); if(t) say(t) };
+const arm=k=>{ if(armed===k){ armed=null; return true } armed=k; render(); return false };
+const copy=async t=>{ try{ await navigator.clipboard.writeText(t); say('已複製，可以貼到 LINE 或信件。') }catch(e){ say('瀏覽器不允許複製，請直接選取文字。',true) } };
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset, P=id=>D.people.find(x=>x.id===id);
+  if(d.out){ sbc.auth.signOut().then(()=>location.href=PORTAL+'?next=clients'); return }
+  if(d.filt){ filt=d.filt; return render() } if(d.open){ location.hash=route()[1]===d.open?'list':'u='+d.open; return }
+  if(d.again){ done=null; return render() } if(d.copy) return copy($(d.copy).textContent);
+  if(d.copyinv){ const r=P(d.copyinv); return copy(invText(r.name)+'\n註冊用的 Email：'+r.email) }
+  if(d.uninv){ if(arm('i:'+d.uninv)) busy(b,async()=>{ await need(sbc.from('client_invites').delete().eq('email',d.uninv)); location.hash='list'; await again('已取消預留。品牌仍保留，可以到「品牌」分頁封存。') }); return }
+  if(d.mail){ const [fn,id]=d.mail.split('|'); return busy(b,async()=>{ const r=await need(sbc.rpc(fn,{target:id})); say(r==='sent'?'信已寄出。':'信沒有寄出，請稍後再試。',r!=='sent') }) }
+  if(d.sub){ const [m,id]=d.sub.split('|'), r=P(id), s=r.scopes[0]; if(!s) return say('請先勾選這位客戶看得到的損益並儲存，再設定訂閱。',true);
+    if(!arm('s:'+d.sub)){ say('再按一次「'+(m==='comp'?'設為免費招待':'開始試用')+'」就會生效，BOM 和損益會一起開通。'); return }
+    return busy(b,async()=>{ await need(sbc.rpc('sub_admin_attach',{p:{email:r.email,company:r.name,client_name:s.client,brand_name:s.brand,store_name:s.store||'',bom_brand_id:r.brands[0]||'',plan:($('#s_plan')||{}).value||'pro',stores:1,trial_ends_on:'',comp:m==='comp'}})); await again(m==='comp'?'已設為免費招待。':'已開始試用。') }) }
+  if(d.arc){ if(arm('b:'+d.arc)) busy(b,async()=>{ await need(sbc.rpc('admin_brand_archive',{p_id:d.arc})); await again('已封存，可以在下方封存區還原。') }); return }
+  if(d.res){ if(arm('r:'+d.res)) busy(b,async()=>{ await need(sbc.rpc('admin_archive_restore',{p_batch:d.res})); await again('已還原，各分頁都看得到了。') }); return }
+  if(d.anc){ const [a,id]=d.anc.split('|'), x=D.anns.find(y=>y.id===id);
+    if(a==='new'){ annE=null; return render() } if(a==='who'){ annWho=annWho===id?null:id; return render() } if(a==='edit'){ annE={...x}; render(); return scrollTo(0,0) }
+    if(a==='copy'){ annE={title:(x.title+'（複本）').slice(0,80),body:x.body,audience:x.audience,pinned:x.pinned,remind:x.remind}; render(); return scrollTo(0,0) }
+    if(a==='remind') return busy(b,async()=>{ const n=await need(sbc.rpc('bom_ann_remind',{target:id})); await again('已寄出 '+(n||0)+' 封提醒信。') });
+    return busy(b,async()=>{ await need(sbc.from('bom_announcements').update({status:a}).eq('id',id)); await again(a==='archived'?'已封存，不再顯示。':'已發布。') }) }
+});
+document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target, b=e.submitter||f.querySelector('.pri'), v=s=>($(s).value||'').trim(), c=s=>$(s).checked;
+  if(f.dataset.save){ const r=D.people.find(x=>x.id===f.dataset.save), p=grab(); return busy(b,async()=>{
+    if(r.only){ await need(sbc.from('client_invites').update({settings:p}).eq('email',r.email)); return again('預留設定已儲存。') }
+    p.status=b.dataset.go||$('#a_st').value; p.mail=c('#a_mail');
+    if(p.status==='active'&&!p.bom&&!p.pl) return say('請至少勾選 BOM 或損益其中一個系統。',true);
+    if(p.status==='active'&&p.bom&&!p.brands.length) return say('要開通 BOM，請先勾選至少一個品牌，不然客戶登入會看不到資料。',true);
+    if(p.status==='active'&&p.pl&&!p.scopes.length) return say('要開通損益中心，請先勾選他看得到哪些損益。',true);
+    const was=r.st; await need(sbc.rpc('admin_account_save',{p_user:r.id,p})); await again(p.status==='active'&&was!=='active'?'已開通，BOM 和損益設定一起生效。':p.status==='suspended'&&was==='active'?'已停權，資料都保留著。':'已儲存，BOM 和損益設定已同步。') }) }
+  if(f.id==='newf') return busy(b,async()=>{ const src=v('#n_src'), bom=c('#n_bom'), em=v('#n_em').toLowerCase(), pl=c('#n_pl'); if(!bom&&!pl&&!c('#n_coach')) return say('請至少勾選一項要準備的內容。',true);
+    const act=!!(findP(em)&&c('#n_act')), acc={plan:v('#n_plan'),access:v('#n_ac'),expires_on:v('#n_ex')||null,note:v('#n_note'),hr:c('#n_hr'),mail:act};
+    const p={company:v('#n_co'),brand_name:v('#n_br'),email:em,pl,coach:c('#n_coach'),contact:v('#n_ct'),phone:v('#n_ph'),stores:v('#n_n')||null,make_brand:bom&&!src.startsWith('use:'),brand_id:bom&&src.startsWith('use:')?src.slice(4):null,copy_from:src.startsWith('copy:')?src.slice(5):null,brand_data:BLANK,account:acc,activate:act};
+    const r=await need(sbc.rpc('admin_client_create',{p})); done={...r,company:p.company,brand:p.brand_name,email:em,pl,mail:act}; await loadAll(); render(); scrollTo(0,0); say('客戶建好了。') });
+  if(f.id==='annf') return busy(b,async()=>{ const s=v('#an_s')?new Date(v('#an_s')):new Date(), en=v('#an_e')?new Date(v('#an_e')):null; if(en&&en<=s) return say('結束時間要晚於開始時間。',true);
+    const row={title:v('#an_t'),body:v('#an_b'),audience:v('#an_a'),pinned:c('#an_p'),remind:c('#an_r'),status:b.dataset.draft?'draft':'published',starts_at:s.toISOString(),ends_at:en?en.toISOString():null};
+    await need(annE&&annE.id?sbc.from('bom_announcements').update(row).eq('id',annE.id):sbc.from('bom_announcements').insert(row)); annE=null; await again(row.status==='draft'?'已存成草稿，業主還看不到。':'已發布。') });
+  if(f.id==='pubf') return busy(b,async()=>{ const o={}; ['line_url','basic_price','pro_price','intro'].forEach(k=>o[k]=v('#p_'+k)||null); if(o.line_url&&!/^https:\/\//.test(o.line_url)) return say('LINE 連結要以 https:// 開頭。',true); o.updated_at=new Date().toISOString(); await need(sbc.from('bom_public_settings').update(o).eq('id',1)); await again('已儲存，登入頁已更新。') });
+});
+document.addEventListener('input',e=>{ const i=e.target.id; if(i==='q'){ q=e.target.value; const t=document.createElement('div'); t.innerHTML=vList(route()[1]); $('#rows').innerHTML=t.querySelector('#rows').innerHTML }
+  if(i==='n_em'){ const em=e.target.value.trim(), p=em&&findP(em); $('#actBox').hidden=!p; $('#emHint').textContent=p?'這個 Email 已經註冊，原本看得到的品牌會保留，再加上這一個。':/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'這個 Email 還沒註冊。設定會先預留，等他註冊後你再按一次開通。':'損益中心已經有這位客戶的資料時，名稱請從選單挑，才會自動連上。' }
+  if(i==='n_bom') $('#bomOpt').hidden=!e.target.checked; if(i==='n_coach') $('#coachOpt').hidden=!e.target.checked });
+document.addEventListener('change',e=>{ const el=e.target, d=el.dataset;
+  if(d.ren){ const old=D.brands.find(b=>b.id===d.ren).name, n=el.value.trim(); if(!n||n===old){ el.value=old; return } busy(el,async()=>{ await need(sbc.rpc('admin_brand_rename',{p_id:d.ren,p_name:n})); await again('品牌名稱已改成「'+n+'」。') }) }
+  if(d.link) busy(el,async()=>{ if(!el.value) await need(sbc.from('bom_pl_link').delete().eq('brand_id',d.link)); else { const [c,b,s]=JSON.parse(el.value); await need(sbc.from('bom_pl_link').upsert({brand_id:d.link,client_name:c,brand_name:b,store_name:s,updated_at:new Date().toISOString()})) } await again(el.value?'已對應，BOM 的損益頁會讀損益中心的數字。':'已取消對應。') }) });
+window.addEventListener('hashchange',()=>{ armed=null; $('#flash').innerHTML=''; if(ok||!me) render() });
+load().catch(e=>{ $('#app').innerHTML='<div class="card"><h2>資料沒有讀到</h2><p class="sub">'+esc(errMsg(e))+'</p></div>' });
+</script>
+<script src="../../consult/kit/kit.js"></script>
+<script>window.Kit&&Kit.init({tool:'clients',bar:false})</script>
+</body>
+</html>

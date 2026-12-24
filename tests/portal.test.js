@@ -12,9 +12,9 @@ const sub = (o) => ({ id: 1, user_id: 'u1', email: 'o@x.com', company: '好吃�
 const PLANS = [{ code: 'basic', name: '基本版', sort: 1, active: true, modules: ['bom', 'pl'] }, { code: 'pro', name: '進階版', sort: 2, active: true, modules: ['bom', 'pl', 'hr'] }, { code: 'member', name: '顧問會員', sort: 3, active: true, modules: ['bom', 'pl', 'hr'] }];
 const T = (o) => ({ sub_plans: PLANS, sub_settings: [{ id: 1, grace_days: 3 }], ...o });
 const cases = [
-  ['未登入', { user: null, tables: {} }, ['餐策雲 DineOS', 'BOM 運算中心', '損益分析中心', '訂閱中心', '忘記密碼', '到訂閱中心註冊'], ['業主總覽', '業主入口']],
+  ['未登入', { user: null, tables: {} }, ['餐策雲 DineOS', 'BOM 運算中心', '損益分析中心', '訂閱中心', '忘記密碼', '到訂閱中心註冊'], ['客戶與帳號', '業主入口']],
   ['免費招待業主', { user: U, tables: T({ bom_profiles: [{ user_id: 'u1', role: 'client', status: 'active' }], pl_profiles: [{ user_id: 'u1', role: 'owner', status: 'active' }], sub_subscriptions: [sub({ status: 'comp' })] }) },
-    ['進入 BOM 運算中心', '進入 損益分析中心', '進入 人資與勞基法中心', '免費招待', '顧問會員', '不限期', '進入訂閱中心', '授權使用的系統模組', '✓ 人資', '帳號設定', '更改密碼', '授權來源：訂閱方案'], ['業主總覽', '未開通', '顧問工作台', '立地評估']],
+    ['進入 BOM 運算中心', '進入 損益分析中心', '進入 人資與勞基法中心', '免費招待', '顧問會員', '不限期', '進入訂閱中心', '授權使用的系統模組', '✓ 人資', '帳號設定', '更改密碼', '授權來源：訂閱方案'], ['客戶與帳號', '未開通', '顧問工作台', '立地評估']],
   ['試用中基本版', { user: U, tables: T({ bom_profiles: [{ user_id: 'u1', role: 'client', status: 'active', expires_on: '2099-01-01' }], sub_subscriptions: [sub({ status: 'trial', plan: 'basic', trial_ends_on: '2099-01-01' })] }) },
     ['進入 BOM 運算中心', '可使用・到 2099-01-01', '試用中', '需要訂閱', '看包含這個系統的方案', '✕ 人資', '試用到 2099-01-01'], ['進入 損益分析中心', '進入 人資與勞基法中心']],
   ['沒訂閱但顧問加開人資', { user: U, tables: T({ bom_profiles: [{ user_id: 'u1', role: 'client', status: 'active' }], sub_module_grants: [{ user_id: 'u1', module: 'hr', until: null }] }) },
@@ -32,7 +32,7 @@ const cases = [
       bom_profiles: [{ user_id: 'a1', role: 'admin', status: 'active' }, { user_id: 'u1', email: 'o@x.com', role: 'client', status: 'active' }, { user_id: 'u2', email: 'p@x.com', role: 'client', status: 'pending' }],
       pl_profiles: [{ user_id: 'a1', role: 'admin', status: 'active' }, { user_id: 'u1', email: 'o@x.com', role: 'owner', status: 'active' }],
       sub_subscriptions: [sub({ status: 'comp' })], sub_module_grants: [{ user_id: 'u2', module: 'hr', until: null }] }) },
-    ['業主總覽', '好吃餐飲', 'p@x.com', '免費招待', '進入訂閱管理', '管理員', '進入顧問工作台', '各方案包含的模組', '取消加開人資', '加開人資', '訂閱有效', '立地評估'], ['boss@x.com</span>']],
+    ['客戶與帳號', '新增客戶', '去開通等待中的客戶', '進入訂閱管理', '管理員', '進入顧問工作台', '各方案包含的系統', '訂閱有效', '立地評估'], ['boss@x.com</span>']],
 ];
 (async () => {
   const br = await chromium.launch(); let fail = 0;
@@ -59,8 +59,6 @@ const cases = [
         if ((await pg.evaluate(() => window.__pw && window.__pw.password)) !== 'abc12345' || !(await pg.innerText('body')).includes('密碼已更新')) miss.push('改密碼');
       }
       if (name === '管理員' && vw.width > 400) {
-        await pg.click('[data-grant="u1"][data-mod=hr]'); await pg.waitForTimeout(150);
-        const w = await pg.evaluate(() => window.__w || []); if (!w.some(x => x[0] === 'upsert' && x[2].module === 'hr' && x[2].user_id === 'u1')) miss.push('加開人資');
         await pg.screenshot({ path: path.join(__dirname, 'portal-admin-desktop.png'), fullPage: true });
       }
       const ok = !errs.length && !miss.length && !sw; if (!ok) fail++;
