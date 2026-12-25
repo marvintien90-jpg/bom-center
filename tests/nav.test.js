@@ -118,7 +118,7 @@ async function openBom(br, role, w, hash) {
     const own = data(); own.bom_profiles = [{ user_id: 'u1', role: 'client', status: 'active' }];
     pg = await open(br, { user: U, tables: own }, vw, 'portal/'); await sleep(700);
     await pg.click('[data-kit-menu]'); await sleep(300); d = await pg.innerText('#kit-drawer');
-    log(d.includes('我的系統') && !d.includes('顧問工具') && !d.includes('營運輔導') && !d.includes('授權管理'), 'owner drawer only owner systems', W);
+    log(d.includes('我的系統') && !d.includes('顧問工具') && !d.includes('營運輔導') && !d.includes('客戶與帳號'), 'owner drawer only owner systems', W);
     await pg.keyboard.press('Escape'); await sleep(300);
     if (W > 500) {
       log(await pg.isVisible('.side') && await pg.isVisible('[data-kit-side]'), 'side + toggle visible', W);
@@ -151,7 +151,7 @@ async function openBom(br, role, w, hash) {
     await pg.click('[data-kit-fwd]'); await sleep(400);
     log(pg.url().endsWith('#cost'), 'bom forward', W);
     await pg.click('[data-kit-menu]'); await sleep(300);
-    log((await pg.innerText('#kit-drawer')).includes('授權管理'), 'bom admin pages listed', W);
+    log((await pg.innerText('#kit-drawer')).includes('客戶與帳號'), 'bom admin pages listed', W);
     await pg.click('#kit-drawer a[href$="#cnt"]'); await sleep(400);
     log((await pg.innerText('#crumb')).includes('盤點'), 'drawer jumps bom tab', W, await pg.innerText('#crumb'));
     if (W > 500) { await pg.screenshot({ path: path.join(__dirname, `nav-bom-${tag}.png`) });
@@ -160,7 +160,7 @@ async function openBom(br, role, w, hash) {
     log(!pg.errs.length && !sw, 'bom no errors/h-scroll', W, pg.errs.join(';'));
     await pg.close();
     pg = await openBom(br, 'pro', W, '#ing'); await pg.click('[data-kit-menu]'); await sleep(300);
-    log(!(await pg.innerText('#kit-drawer')).includes('授權管理') && !(await pg.innerText('#kit-drawer')).includes('營運輔導'), 'owner bom drawer hides admin pages', W);
+    log(!(await pg.innerText('#kit-drawer')).includes('客戶與帳號') && !(await pg.innerText('#kit-drawer')).includes('營運輔導'), 'owner bom drawer hides admin pages', W);
     await pg.close();
   }
   await br.close();

@@ -131,7 +131,7 @@ table.owners td{vertical-align:top}table.matrix td,table.matrix th{text-align:ce
 <script>
 const SUPA_URL='https://thxqncpkkzmpktwuvzvz.supabase.co';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoeHFuY3Bra3ptcGt0d3V2enZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0MTMyODcsImV4cCI6MjEwNjk4OTI4N30.cDjeuOxx2UZLrOWYcNhqy4dO2cdznscJ7CWr0DZGZ2g';
-const BOM='https://marvintien90-jpg.github.io/bom-center/', PL='https://marvintien90-jpg.github.io/pl-center/', MEMBER=BOM+'member/', PORTAL=BOM+'portal/';
+const BOM='https://marvintien90-jpg.github.io/bom-center/', PL='https://marvintien90-jpg.github.io/pl-center/', MEMBER=BOM+'member/', PORTAL=BOM+'portal/', CLIENTS=PORTAL+'clients/';
 const NAME='餐策雲', NAME_EN='DineOS';
 const sbc=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 const $=s=>document.querySelector(s);
@@ -148,11 +148,10 @@ const SYSTEMS=[
   {key:'hr',ic:'人',name:'人資與勞基法中心',short:'人資',desc:'人資範本、勞基法查詢、員工名單與勞健保試算。',url:BOM+'hr/',gate:'module',c:'--c3'},
   {key:'site',ic:'址',name:'餐飲立地評估（顧問專用）',short:'立地',desc:'顧問評估店面：商圈客群、人流、競爭、租金與損益。',url:BOM+'site/',gate:'admin',c:'--c5'}];
 const OWNER_MODS=SYSTEMS.filter(x=>x.gate!=='admin');
-const GRANTABLE=SYSTEMS.filter(x=>x.gate==='module');
 const DEFAULT_MODS={basic:['bom','pl'],pro:['bom','pl','hr'],member:['bom','pl','hr']};
 
 let me=null, bom=null, pl=null, sub=null, plans=[], cfg={}, myGrants=[], myMods=null, isAdmin=false, all=null, allGrants=[];
-let mode='login', msg='', bad=false, recovering=false, ownerQ='';
+let mode='login', msg='', bad=false, recovering=false;
 
 /* 帳號開通狀態：ok 可進入；pending 等待開通；off 已到期或停用；none 沒有 */
 function access(p, needConfirm){
@@ -210,6 +209,7 @@ async function load(){
     isAdmin=!!(bom&&bom.role==='admin'&&bom.status==='active');
     if(Array.isArray(mm.data)){ myMods={}; mm.data.forEach(r=>{ if(!myMods[r.module]) myMods[r.module]={src:r.source,until:r.until} }) }
     else myMods=modsFor(sub,myGrants,isAdmin);
+    if(isAdmin&&/[?&]next=clients\b/.test(location.search)){ location.replace(CLIENTS+location.hash); return }
     if(isAdmin) await loadAll();
   }
   render();
@@ -257,14 +257,14 @@ function sideNav(list){
   const nav=list.map(({x,a})=>`<a class="nv ${a.k==='ok'?'':'lock'}" href="${a.k==='ok'?esc(x.url):MEMBER}"><i>${esc(x.ic)}</i>${esc(x.short)}</a>`).join('');
   return `<aside class="side"><div class="logo">${logo()}<div><b>${NAME} ${NAME_EN}</b><span>餐飲經營管理系統</span></div></div>
    <div class="nav-h">首頁</div><button type="button" class="nv on" data-jump="top"><i>⌂</i>我的系統</button><button type="button" class="nv" data-jump="mysub"><i>訂</i>訂閱與授權</button><button type="button" class="nv" data-jump="account"><i>帳</i>帳號設定</button>
-   ${isAdmin?`<div class="nav-h">顧問</div><a class="nv" href="${BOM}consult/"><i>顧</i>顧問工作台</a><button type="button" class="nv" data-jump="owners"><i>總</i>業主總覽</button><a class="nv" href="${MEMBER}"><i>管</i>訂閱管理</a>`:''}
+   ${isAdmin?`<div class="nav-h">顧問</div><a class="nv" href="${BOM}consult/"><i>顧</i>顧問工作台</a><a class="nv" href="${CLIENTS}"><i>客</i>客戶與帳號</a><a class="nv" href="${MEMBER}"><i>管</i>訂閱管理</a>`:''}
    <div class="navs"><div class="nav-h">系統</div>${nav}</div>
    <div class="foot">${esc(me.email)}<button type="button" data-act="out">登出</button></div></aside>`;
 }
 const chip=(x,a,extra)=>`<span class="mod ${a.k==='ok'?'ok':a.k==='pending'?'wait':'no'}" title="${esc(x.name)}：${a.k==='ok'?'可使用'+(a.src?'（'+SRC[a.src]+'）':''):a.k==='pending'?'等待開通':esc(a.why||'未開通')}">${a.k==='ok'?'✓':a.k==='pending'?'…':'✕'} ${esc(x.short)}${extra||''}</span>`;
 function mySubCard(){
   const r=meRow();
-  if(isAdmin) return `<section class="subcard" id="mysub"><div class="sc-h"><div class="ic" aria-hidden="true">訂</div><div><b>訂閱與授權</b><div class="note" style="margin:0">你是管理員，所有系統都能使用。業主的訂閱與模組請看下方「業主總覽」。</div></div><a class="btn pri" href="${MEMBER}">進入訂閱管理</a></div></section>`;
+  if(isAdmin) return `<section class="subcard" id="mysub"><div class="sc-h"><div class="ic" aria-hidden="true">訂</div><div><b>訂閱與授權</b><div class="note" style="margin:0">你是管理員，所有系統都能使用。業主的帳號與模組請到「客戶與帳號」。</div></div><a class="btn pri" href="${MEMBER}">進入訂閱管理</a></div></section>`;
   const sa=sub?SUB[sub.status]||[sub.status,'mute']:null, u=sub?subUntil(sub):'';
   const until=!sub?'–':sub.status==='comp'?'不限期':sub.status==='trial'?'試用到 '+esc(sub.trial_ends_on||''):u?'可用到 '+esc(u):'已停止';
   return `<section class="subcard" id="mysub"><div class="sc-h"><div class="ic" aria-hidden="true">訂</div><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>我的訂閱</b>${sa?`<span class="pill ${sa[1]}">${sa[0]}</span>`:'<span class="pill mute">還沒訂閱</span>'}</div><div class="note" style="margin:2px 0 0">${sub?'訂閱中心可以換方案、綁卡、下載發票與健檢簡報。':'訂閱後才能使用人資與勞基法中心等模組，可以先免費試用 14 天。'}</div></div><a class="btn pri" href="${MEMBER}">${sub?'進入訂閱中心':'看方案、免費試用'}</a></div>
@@ -293,7 +293,6 @@ function viewHome(){
   ${isAdmin?viewAdmin():''}
   ${accountCard()}</main></div>`;
 }
-function filtered(){ const q=ownerQ.trim().toLowerCase(); return (all||[]).slice().sort((a,b)=>mail(a).localeCompare(mail(b))).filter(r=>!q||(mail(r)+' '+(r.sub&&r.sub.company||'')).toLowerCase().includes(q)) }
 function viewAdmin(){
   const rows=all||[], soonD=new Date(Date.now()+8*3600e3+30*864e5).toISOString().slice(0,10);
   const soon=d=>d&&d>=today()&&d<=soonD;
@@ -301,23 +300,12 @@ function viewAdmin(){
     pend:rows.filter(r=>access(r.bom,false).k==='pending'||access(r.pl,false).k==='pending').length,
     soon:rows.filter(r=>soon(r.bom&&r.bom.expires_on)||soon(r.pl&&r.pl.expires_on)||soon(r.sub&&subUntil(r.sub))).length};
   const mat=plans.filter(p=>p.active!==false).map(p=>`<tr><th>${esc(p.name)}</th>${OWNER_MODS.map(x=>`<td>${planMods(p.code).includes(x.key)?'<span class="mod ok">✓ 包含</span>':'<span class="mod no">✕</span>'}</td>`).join('')}</tr>`).join('');
-  return `<section class="card" id="owners"><div class="sec" style="margin-top:0"><h2>業主總覽</h2><input class="search" id="ownerq" type="search" placeholder="搜尋業主或 Email" value="${esc(ownerQ)}" aria-label="搜尋業主"></div>
-  <p class="sub">每位業主的訂閱狀態，以及授權使用哪些系統模組。✓＝可使用、…＝等待開通、✕＝沒有。</p>
+  return `<section class="card" id="owners"><div class="sec" style="margin-top:0"><h2>客戶與帳號</h2><a class="btn pri" href="${CLIENTS}#new">＋ 新增客戶</a></div>
+  <p class="sub">新增客戶、開通帳號、改方案與期限、品牌與公告，都在同一頁完成。</p>
   <div class="kpis"><div class="kpi"><b data-count="${k.n}">${k.n}</b><span>業主</span></div><div class="kpi"><b data-count="${k.subs}">${k.subs}</b><span>訂閱有效</span></div><div class="kpi"><b data-count="${k.pend}">${k.pend}</b><span>等待開通</span></div><div class="kpi"><b data-count="${k.soon}">${k.soon}</b><span>30 天內到期</span></div></div>
-  <div class="scroll"><table class="owners"><thead><tr><th>業主</th><th>訂閱狀態</th><th>授權模組</th><th>顧問加開</th></tr></thead><tbody id="ownerrows">${ownerRows(filtered())}</tbody></table></div>
-  <h3 style="margin:22px 0 8px">各方案包含的模組</h3><div class="scroll"><table class="matrix"><thead><tr><th>方案</th>${OWNER_MODS.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${mat||'<tr><td colspan="4">讀不到方案。</td></tr>'}</tbody></table></div>
-  <p class="note">方案包含哪些模組，在「訂閱管理 → 設定與價格」調整。BOM、損益的帳號開通、延長或停用，到各系統的授權管理。</p>
-  <div class="row"><a class="btn" href="${MEMBER}">訂閱管理</a><a class="btn" href="${BOM}#admin">BOM 授權管理</a><a class="btn" href="${PL}">損益中心帳號管理</a></div></section>`;
+  <div class="row"><a class="btn" href="${CLIENTS}">${k.pend?'去開通等待中的客戶':'打開客戶清單'}</a><a class="btn" href="${MEMBER}">訂閱管理</a></div>
+  <h3 style="margin:22px 0 8px">各方案包含的系統</h3><div class="scroll"><table class="matrix"><thead><tr><th>方案</th>${OWNER_MODS.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${mat||'<tr><td colspan="4">讀不到方案。</td></tr>'}</tbody></table></div></section>`;
 }
-function ownerRows(rows){
-  return rows.map(r=>{
-    const s=r.sub, sa=s?SUB[s.status]||[s.status,'mute']:null, u=s?subUntil(s):'';
-    const subTd=sa?`<span class="pill ${sa[1]}">${sa[0]}</span> ${esc(PLAN[s.plan]||s.plan)}<br><span class="note">${s.status==='comp'?'不限期':u?'到 '+esc(u):'已停止'}</span>`:'<span class="pill mute">沒有訂閱</span>';
-    const mods=OWNER_MODS.map(x=>chip(x,sysAccess(x,{...r,admin:false}))).join('');
-    const gr=GRANTABLE.map(x=>{const on=(r.grants||[]).some(g=>g.module===x.key); return `<button type="button" class="${on?'':'pri'} sm" data-grant="${esc(r.id)}" data-mod="${x.key}" data-on="${on?0:1}">${on?'取消加開'+esc(x.short):'加開'+esc(x.short)}</button>`}).join(' ');
-    return `<tr><td>${esc(s&&s.company||'')}${s&&s.company?'<br>':''}<span class="note">${esc(mail(r))}</span></td><td>${subTd}</td><td><div class="mods">${mods}</div></td><td>${gr}</td></tr>`}).join('')||`<tr><td colspan="4">${(all||[]).length?'找不到符合的業主。':'還沒有業主。'}</td></tr>`;
-}
-const mail=r=>(r.sub&&r.sub.email)||(r.bom&&r.bom.email)||(r.pl&&r.pl.email)||'';
 const flash=()=>msg?`<div class="msg ${bad?'bad':''}" role="status">${esc(msg)}</div>`:'';
 
 function render(){
@@ -333,12 +321,7 @@ document.addEventListener('click',async ev=>{
   if(d.mode){ mode=d.mode; msg=''; return render() }
   if(d.act==='out'){ await sbc.auth.signOut(); msg=''; mode='login'; recovering=false; return load() }
   if(d.jump){ const t=document.getElementById(d.jump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return }
-  if(d.grant){ b.disabled=true; try{
-      const on=d.on==='1', q=on?sbc.from('sub_module_grants').upsert({user_id:d.grant,module:d.mod,until:null,note:'顧問加開'}):sbc.from('sub_module_grants').delete().eq('user_id',d.grant).eq('module',d.mod);
-      const {error}=await q; if(error) throw error; await loadAll(); const n=(SYSTEMS.find(x=>x.key===d.mod)||{}).name||d.mod; say(on?'已加開'+n+'。':'已取消加開'+n+'（若方案本身包含，仍可使用）。');
-    }catch(e){ say(/sub_module_grants|relation|schema cache/i.test((e&&e.message)||'')?'資料庫還沒更新模組授權，請先執行資料庫更新。':errMsg(e),true) } }
 });
-document.addEventListener('input',ev=>{ if(ev.target.id==='ownerq'){ ownerQ=ev.target.value; $('#ownerrows').innerHTML=ownerRows(filtered()) } });
 document.addEventListener('submit',async ev=>{
   const f=ev.target; if(f.id!=='auth'&&f.id!=='pwf') return; ev.preventDefault();
   const btn=f.querySelector('button[type=submit]'); btn.disabled=true;

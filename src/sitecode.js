@@ -3,19 +3,19 @@ const SUPA_URL='https://thxqncpkkzmpktwuvzvz.supabase.co';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoeHFuY3Bra3ptcGt0d3V2enZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0MTMyODcsImV4cCI6MjEwNjk4OTI4N30.cDjeuOxx2UZLrOWYcNhqy4dO2cdznscJ7CWr0DZGZ2g';
 const LICENSOR='品牌加辣餐飲顧問工作室';
 const PLAN_NAME={basic:'基本版',pro:'進階版'}, BASIC=['home','sop','news','account','help','io','ing','semi','recipe','cost','price','order','cnt','po','rcv','waste','supp','ver','log'];
-let sbc=null, me=null, prof=null, G='loading', authMsg='', authMode='in', adm={profiles:[],access:[]}, adminTab=false, notice='', logRows=null, watchOn=false, rtT=null; const revs={}, saving=new Set();
+let sbc=null, me=null, prof=null, G='loading', authMsg='', authMode='in', adm={profiles:[]}, notice='', logRows=null, watchOn=false, rtT=null; const revs={}, saving=new Set();
 TABS[TABS.length-1][2].push(['log','修改紀錄']);
 /* 左側選單：照業主的工作順序分層 */
-const NAV=[['data','資料建立',['ing','semi','recipe','combo','io']],['inv','庫存與進貨',['cnt','po','rcv','waste','sales','var','supp']],['price','成本與定價',['cost','matrix','newp','price','channel']],['ops','營運管理',['mrep','sop','qsc','shift','cash','grow','order','pricelog','pl','be','fc']],['hq','總部與加盟',['markup','hqitem','supply','frsim']],['sys','系統',['ver','log','account','help','brands','annc','admin']]];
-const LAB={fc:'預估與情境',po:'採購單',waste:'耗損登記',sales:'銷量匯入',var:'用量差異',cnt:'盤點',rcv:'進貨登記',supp:'供應商',news:'公告欄',annc:'公告管理',brands:'品牌管理',io:'上傳與下載表單',home:'首頁',ing:'食材主檔',semi:'半成品',recipe:'品項配方',combo:'套餐組合',cost:'成本毛利',matrix:'產品四象限',mrep:'每月經營月報',sop:'SOP 手冊',qsc:'門市稽核',shift:'排班與人力成本',cash:'現金流預估',grow:'顧客成長',newp:'新品試算',price:'定價漲價試算',channel:'外送通路定價',order:'叫貨推估',pricelog:'價格紀錄',pl:'損益趨勢',be:'損益兩平',markup:'疊價設定',hqitem:'單品獲利',supply:'總供貨試算',frsim:'加盟主損益',ver:'版本與備份',log:'修改紀錄',account:'我的帳號',help:'使用說明',admin:'授權管理'};
+const NAV=[['data','資料建立',['ing','semi','recipe','combo','io']],['inv','庫存與進貨',['cnt','po','rcv','waste','sales','var','supp']],['price','成本與定價',['cost','matrix','newp','price','channel']],['ops','營運管理',['mrep','sop','qsc','shift','cash','grow','order','pricelog','pl','be','fc']],['hq','總部與加盟',['markup','hqitem','supply','frsim']],['sys','系統',['ver','log','account','help']]];
+const LAB={fc:'預估與情境',po:'採購單',waste:'耗損登記',sales:'銷量匯入',var:'用量差異',cnt:'盤點',rcv:'進貨登記',supp:'供應商',news:'公告欄',io:'上傳與下載表單',home:'首頁',ing:'食材主檔',semi:'半成品',recipe:'品項配方',combo:'套餐組合',cost:'成本毛利',matrix:'產品四象限',mrep:'每月經營月報',sop:'SOP 手冊',qsc:'門市稽核',shift:'排班與人力成本',cash:'現金流預估',grow:'顧客成長',newp:'新品試算',price:'定價漲價試算',channel:'外送通路定價',order:'叫貨推估',pricelog:'價格紀錄',pl:'損益趨勢',be:'損益兩平',markup:'疊價設定',hqitem:'單品獲利',supply:'總供貨試算',frsim:'加盟主損益',ver:'版本與備份',log:'修改紀錄',account:'我的帳號',help:'使用說明'};
 /* 每頁一句話：這頁要先做什麼、做完去哪 */
 const TIP={sop:['這是顧問交付給門市的標準作業手冊。新人訓練、交接班時照著做；有 ★ 的步驟是門市稽核會檢查的重點。','qsc'],mrep:['這頁自動彙整其他頁面的數字，不用另外填。每月月底看一次，照「本月優先三件事」去做；要給業主就按列印或複製文字。','pl'],grow:['每月月底從 POS 抄四個數字：來客數、客單價、會員回訪率、Google 評分。系統會看出營收是哪一項在掉，也能試算活動到底有沒有賺。','cash'],cash:['填今天帳戶和現金的總餘額，再確認每週收入、每月固定支出和哪天付款。系統排出未來 13 週每週剩多少錢，提早告訴你哪一週會不夠。','be'],shift:['先建員工和時薪／月薪，再排一週的標準班表。系統會算出每週人力成本、占營收幾 %，並標出人手不夠的時段和工時太長的人。','pl'],qsc:['用手機巡店，每一項點「符合／部分／不符合」。不符合和部分的項目會自動進到下面的改善追蹤，填好負責人和期限，改好按完成。','order'],fc:['導入 2 個月以上的損益表就能預估，滿 12 個月會自動考慮淡旺季。下面的情境模擬可以試「來客少一成」「肉價漲 15%」淨利會變多少。','be'],po:['先盤點一次，系統就會接著推估庫存。快用完的勾一勾就能依供應商開單，貨到了按「收貨」變成進貨單。','rcv'],waste:['每天收店前花一分鐘，把丟掉、做壞、招待的記下來。月底的用量差異會先扣掉這些。','var'],sales:['每月從 POS 匯出「商品銷售統計」上傳。對應過一次，下次同樣的品名就會自動對好。','var'],var:['先有兩次完成的盤點，中間的進貨都有登記，這裡才算得準。從差異金額最大的食材開始查。','cost'],cnt:['建議每月最後一天打烊後盤點一次。可以多人用手機同時盤，填完離開格子就自動存。','rcv'],rcv:['每次廠商送貨，照送貨單登記數量和價錢。進價變了可以一鍵更新食材主檔。','cnt'],supp:['先建好常往來的廠商，進貨登記時就能直接選。','rcv'],ing:['從這裡開始。每樣食材填名稱、進貨價和一包的量，後面的配方才選得到。','recipe'],semi:['有先煮好再用的醬料、高湯才需要填，沒有可以跳過。','recipe'],recipe:['左邊選一道菜，右邊填它用了哪些食材和用量，再填售價和月銷量。','cost'],combo:['先建好單品，才能在這裡把它們綁成套餐。','cost'],
  cost:['紅色代表成本超過目標。想知道該賣多少錢，到定價試算。','price'],matrix:['有匯入 POS 銷量就能選「銷量來源」用實際銷量分類；沒有的話用品項配方填的月銷量。','newp'],newp:['新品上市前先在這裡算成本、建議售價，並和同分類的菜比賺不賺。確定上市再按「加入品項配方」。','matrix'],price:['上半部看建議售價，下半部試算食材漲價的影響。這頁的試算不會改到你的資料。','order'],channel:['先新增外送平台和抽成比例，就能看外送價該加幾成。','be'],
  order:['要先在品項配方填月銷量，才算得出每樣食材該叫多少。',''],pricelog:['不用手動填。只要在食材主檔改進貨價，這裡就會自動記一筆。',''],pl:['每個月把損益表的數字填進來，就能看成本率的走勢。','be'],be:['先填每月固定費用，就能算出一個月要做多少營收才不賠。',''],
  markup:['先設一個預設疊價，個別食材要不一樣再單獨填。','hqitem'],hqitem:['這頁只看不用填，數字來自疊價設定和配方。','supply'],supply:['先在上方填直營店和加盟店的家數。','frsim'],frsim:['填一家加盟店的營收和費用，看它賺不賺、多久回本。','']};
-let annRems=[], anns=[], annRead=new Set(), annReads=[], annEdit=null, annWho=null, annMsg='', annSig='', pubMsg='', pub={}, wantAdmin=false, imp=null, impMode='update', ups=null, upMsg='', navShut={}, acctMsg='', authF={name:'',email:''}, needConfirm=false; try{ navShut=JSON.parse(localStorage.getItem('bom-nav')||'{}')||{} }catch(e){}
+let anns=[], annRead=new Set(), annReads=[], annSig='', pub={}, imp=null, impMode='update', ups=null, upMsg='', navShut={}, acctMsg='', authF={name:'',email:''}, needConfirm=false; try{ navShut=JSON.parse(localStorage.getItem('bom-nav')||'{}')||{} }catch(e){}
 function navHtml(){ const it=id=>`<button class="navi" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span>${LAB[id]}</span>${id==='news'&&unread()?`<span class="tag">${unread()} 則未讀</span>`:allowed(id)?'':'<span class="tag">進階</span>'}</button>`;
-  return it('home')+it('news')+NAV.map(g=>{ const ids=g[2].filter(id=>(id!=='admin'&&id!=='brands'&&id!=='annc')||isAdmin()), open=!navShut[g[0]]||ids.includes(tab);
+  return it('home')+it('news')+NAV.map(g=>{ const ids=g[2], open=!navShut[g[0]]||ids.includes(tab);
     return `<button class="navi navg" data-grp="${g[0]}" aria-expanded="${open}"><span>${g[1]}</span><span aria-hidden="true">${open?'−':'+'}</span></button>${open?`<div class="navsub">${ids.map(it).join('')}</div>`:''}` }).join('') }
 const pwField=(id,label,ac,hint)=>`<label for="${id}">${label}</label><div class="pwrow"><input type="password" id="${id}" minlength="8" required autocomplete="${ac}"><button type="button" data-eye="${id}" aria-label="顯示或隱藏密碼">顯示</button></div>${hint?`<span class="note" data-pwhint="${id}">至少 8 個字，可以混合英文和數字。</span>`:''}`;
 const isAdmin=()=>!!prof&&prof.role==='admin';
@@ -49,7 +49,7 @@ async function resolveConflict(id){ const mine=plain(id); dirty.delete(id);
   setStatus('已載入最新版本'); render() }
 /* 定期與回到分頁時檢查：別人有沒有更新、品牌清單有沒有變 */
 async function checkRemote(){ if(G!=='app'||!sbc) return;
-  { const dlg=document.getElementById('annDlg'); if(await loadAnns()&&G==='app'&&!(dlg&&dlg.open)&&tab!=='annc') render(); if(G!=='app') return }
+  { const dlg=document.getElementById('annDlg'); if(await loadAnns()&&G==='app'&&!(dlg&&dlg.open)) render(); if(G!=='app') return }
   { const {data:p}=await sbc.from('bom_profiles').select('*').eq('user_id',me.id).maybeSingle(); if(G!=='app') return;
     if(p&&prof){ const was=prof; prof=p;
       if(p.status!=='active'||(!isAdmin()&&expired())){ G=p.status==='pending'?'pending':'blocked'; return render() }
@@ -105,7 +105,7 @@ V.home=(b,c)=>{ const t=b.settings.targetRate/100; let sales=0,cost=0,over=0; b.
   return `<div class="head"><div><h2>${esc(b.name)}</h2><p class="sub">${done?'資料已經建好，下面是目前的重點數字。':'照下面的順序做，三步就能看到每道菜的成本和毛利。'}</p></div></div>
 ${allowed('po')&&invEnsure()?(()=>{ const E=stockEst(b,c), n=E&&E!=='loading'?E.rows.filter(r=>r.need).length:0; return n?`<div class="board"><b>庫存提醒</b><span>有 ${n} 樣食材推估撐不到下次叫貨。</span><div class="brandbar"><button data-tab="po">去看並開採購單</button></div></div>`:'' })():''}
 ${!isAdmin()&&left!==null&&left<=30?`<p class="sample">你的使用授權將在 ${left} 天後（${esc(prof.expires_on)}）到期。到期後資料會保留，但需要續約才能繼續使用：可到<a href="member/">會員中心</a>選方案綁卡，或聯絡 ${LICENSOR}。</p>`:''}
-${pend?`<p class="sample">有 ${pend} 位業主註冊後在等你開通。 <button data-tab="admin">前往授權管理</button></p>`:''}
+${pend?`<p class="sample">有 ${pend} 位業主註冊後在等你開通。 <a class="btnlink" href="portal/clients/">到客戶與帳號開通</a></p>`:''}
 ${isAdmin()&&(ups||[]).some(u=>u.status==='new')?`<p class="sample">有 ${(ups||[]).filter(u=>u.status==='new').length} 個業主上傳的檔案等你處理。 <button data-tab="io">前往查看</button></p>`:''}
 ${RO()?'<p class="note">你的帳號是「只能看」權限，可以瀏覽數字和使用試算，但不能修改資料。</p>':''}
 <div class="steps">${step('①',s1,'建立食材','目前 '+b.ingredients.length+' 樣。填名稱、進貨價、一包的量。','ing',s1?'查看食材':'開始建立食材')}
@@ -216,10 +216,9 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   if(a==='tpl') tplXlsx(false); else if(a==='tpld') tplXlsx(true); else if(a==='cancel'){ imp=null; render() } else if(a==='apply') impApply(); else if(a==='send') sendFile(); else if(a.startsWith('get:')) getFile(a.slice(4)); else if(a.startsWith('done:')&&isAdmin()) doneFile(a.slice(5)) });
 
 /* ---- 公告 ---- */
-const AUD={public:'公開（還沒登入的人在登入頁也看得到）',members:'所有已開通的業主',basic:'只給基本版業主',pro:'只給進階版業主'}, AUDS={public:'公開',members:'全體業主',basic:'基本版',pro:'進階版'};
+const AUDS={public:'公開',members:'全體業主',basic:'基本版',pro:'進階版'};
 async function loadAnns(){ const r=await sbc.from('bom_announcements').select('*').order('starts_at',{ascending:false}); anns=r.error||!Array.isArray(r.data)?[]:r.data;
   if(me){ const q=await sbc.from('bom_announcement_reads').select('announcement_id,user_id,read_at'); annReads=q.error||!Array.isArray(q.data)?[]:q.data; annRead=new Set(annReads.filter(x=>x.user_id===me.id).map(x=>x.announcement_id)) }
-  if(me&&prof&&prof.role==='admin'){ const m=await sbc.from('bom_announcement_reminders').select('*'); annRems=m.error||!Array.isArray(m.data)?[]:m.data }
   const sig=anns.map(a=>a.id+a.updated_at+a.status).join(); const ch=sig!==annSig; annSig=sig; return ch }
 const annState=a=>{ const n=Date.now(); return a.status==='draft'?'draft':a.status==='archived'?'archived':new Date(a.starts_at)>n?'sched':a.ends_at&&new Date(a.ends_at)<=n?'expired':'live' };
 const vis=()=>anns.filter(a=>annState(a)==='live'&&(G==='app'||a.audience==='public')).sort((a,z)=>(z.pinned-a.pinned)||(a.starts_at<z.starts_at?1:-1));
@@ -233,77 +232,13 @@ function markRead(id){ if(!me||G!=='app'||annRead.has(id)) return; annRead.add(i
 function openAnn(){ let d=document.getElementById('annDlg'); if(!d){ d=document.createElement('dialog'); d.id='annDlg'; document.body.appendChild(d) }
   d.innerHTML=`<div class="col"><div class="head"><div><h2>公告</h2><p class="sub">點標題可以展開完整內容。</p></div><button data-annclose="1">關閉</button></div>${annList()}</div>`; d.showModal(); const one=d.querySelectorAll('details'); if(one.length===1) one[0].open=true }
 V.news=()=>`<div class="head"><div><h2>公告欄</h2><p class="sub">系統維護、新功能和方案相關的通知都會放在這裡。點標題展開內容，展開後就算已讀。</p></div>${unread()?'<button data-annall="1">全部標為已讀</button>':''}</div>${annList()}`;
-const locT=x=>{ if(!x) return ''; const d=new Date(x); return isNaN(d)?'':new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16) };
-function grabAnn(){ const g=id=>document.getElementById(id); if(!g('anTitle')) return; annEdit=Object.assign(annEdit||{},{title:g('anTitle').value,body:g('anBody').value,audience:g('anAud').value,pinned:g('anPin').checked,remind:g('anRem').checked,_s:g('anStart').value,_e:g('anEnd').value}) }
-async function saveAnn(status){ grabAnn(); const e=annEdit||{}, title=(e.title||'').trim(); if(!title){ annMsg='沒有儲存：請先填標題。'; return render() }
-  const st=e._s?new Date(e._s):new Date(), en=e._e?new Date(e._e):null; if(en&&en<=st){ annMsg='沒有儲存：結束時間要晚於開始時間。'; return render() }
-  const row={title:title.slice(0,80),body:(e.body||'').trim().slice(0,4000),audience:e.audience||'members',pinned:!!e.pinned,remind:e.remind!==false,status,starts_at:st.toISOString(),ends_at:en?en.toISOString():null};
-  annMsg='儲存中…'; render(); const r=e.id?await sbc.from('bom_announcements').update(row).eq('id',e.id).select('id'):await sbc.from('bom_announcements').insert(row).select('id');
-  if(r.error||!r.data||!r.data.length){ annMsg='沒有儲存成功（'+((r.error&&r.error.message)||'').slice(0,60)+'），請再試一次。'; return render() }
-  annEdit=null; await loadAnns(); annMsg=status==='draft'?'已存成草稿，業主還看不到。':st>new Date()?'已排程，會在 '+tm(row.starts_at)+' 自動開始顯示。':'已發布，'+AUDS[row.audience]+'現在就看得到。'; render() }
-async function setAnn(id,status){ const {error}=await sbc.from('bom_announcements').update({status}).eq('id',id); await loadAnns(); annMsg=error?'更新失敗，請再試一次。':status==='archived'?'已封存，不再顯示；紀錄仍保留在這裡。':'已重新發布。'; render() }
-V.annc=()=>{ const e=annEdit||{}, f=ui.annF||'all', ST={live:['發布中','good'],sched:['排程中','puz'],expired:['已過期','warn'],draft:['草稿','warn'],archived:['已封存','bad']};
-  const cl=adm.profiles.filter(p=>p.role!=='admin'&&p.status==='active'), elig=a=>cl.filter(p=>a.audience==='basic'||a.audience==='pro'?p.plan===a.audience:true), readers=a=>{ const S=new Set(annReads.filter(x=>x.announcement_id===a.id).map(x=>x.user_id)); return elig(a).filter(p=>S.has(p.user_id)) };
-  const rows=anns.filter(a=>f==='all'||annState(a)===f), cnt=k=>anns.filter(a=>annState(a)===k).length;
-  return `<div class="head"><div><h2>公告管理</h2><p class="sub">在這裡撰寫、排程和封存公告。發布後會以跑馬燈顯示在畫面上方，業主點了可以看完整內容。公告不會被刪除，封存後仍留在下方的歷史紀錄。</p></div></div>
-<div class="tiles"><div class="tile"><span>發布中</span><b>${cnt('live')}</b></div><div class="tile"><span>排程中</span><b>${cnt('sched')}</b></div><div class="tile"><span>草稿</span><b>${cnt('draft')}</b></div><div class="tile"><span>已過期或封存</span><b>${cnt('expired')+cnt('archived')}</b></div></div>
-<h2>${e.id?'編輯公告':'撰寫新公告'}</h2><form id="annForm" class="col" style="max-width:680px">
-<label for="anTitle">標題（會出現在跑馬燈，建議 30 字內）</label><input type="text" id="anTitle" maxlength="80" required value="${esc(e.title||'')}" placeholder="例如：10/20 凌晨系統維護通知">
-<label for="anBody">完整內容（點開後才看得到，可換行）</label><textarea id="anBody" rows="5" maxlength="4000" placeholder="說明時間、影響範圍、業主需要做什麼。">${esc(e.body||'')}</textarea>
-<div class="params"><label for="anAud">給誰看 <select id="anAud">${Object.keys(AUD).map(k=>`<option value="${k}" ${(e.audience||'members')===k?'selected':''}>${AUD[k]}</option>`).join('')}</select></label><label for="anPin"><input type="checkbox" id="anPin" ${e.pinned?'checked':''}> 置頂</label><label for="anRem"><input type="checkbox" id="anRem" ${e.remind===false?'':'checked'}> 發布滿 3 天還沒讀的業主，自動寄 Email 提醒</label>
-<label for="anStart">開始顯示 <input type="datetime-local" id="anStart" value="${e._s!==undefined?e._s:(e.id?locT(e.starts_at):'')}"></label><label for="anEnd">結束顯示 <input type="datetime-local" id="anEnd" value="${e._e!==undefined?e._e:locT(e.ends_at)}"></label></div>
-<p class="note">開始時間留空代表立刻顯示；結束時間留空代表一直顯示到你封存為止。</p>
-<div class="brandbar"><button class="pri" type="submit">${e.id?'儲存並發布':'發布'}</button><button type="button" data-annact="draft">存成草稿</button>${annEdit?'<button type="button" data-annact="cancel">清空重寫</button>':''}<span class="status" role="status">${esc(annMsg)}</span></div></form>
-<div class="head"><div><h2>公告紀錄</h2></div><label for="annF" class="params" style="padding:4px 10px">顯示 <select id="annF" data-ui="annF" data-p="ui.annF">${[['all','全部'],['live','發布中'],['sched','排程中'],['draft','草稿'],['expired','已過期'],['archived','已封存']].map(o=>`<option value="${o[0]}" ${f===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
-<div class="scroll"><table><thead><tr><th>狀態</th><th>標題</th><th>給誰看</th><th>顯示期間</th><th>已讀</th><th>最後更新</th><th></th></tr></thead><tbody>${rows.map(a=>{ const k=annState(a), rd=readers(a), el=elig(a); return `<tr><td><span class="pill ${ST[k][1]}">${ST[k][0]}</span></td><td style="white-space:normal">${a.pinned?'<span class="tag">置頂</span> ':''}${esc(a.title)}</td><td>${AUDS[a.audience]}</td><td>${tm(a.starts_at)}<br><span class="note">到 ${a.ends_at?tm(a.ends_at):'封存為止'}</span></td><td>${k==='draft'?'–':`<button data-annwho="${a.id}">${rd.length} / ${el.length} 人</button>`}</td><td>${tm(a.updated_at)}<br><span class="note">${esc(a.created_by_email||'')}</span></td><td><button data-annedit="${a.id}">編輯</button> <button data-anncopy="${a.id}">複製</button> ${a.status==='published'?`<button data-annset="${a.id}|archived">封存</button>`:`<button data-annset="${a.id}|published">${a.status==='draft'?'發布':'重新發布'}</button>`}</td></tr>${annWho===a.id?(()=>{ const un=el.filter(p=>!rd.includes(p)), rt=p=>(annReads.find(x=>x.announcement_id===a.id&&x.user_id===p.user_id)||{}).read_at, rm=p=>annRems.find(x=>x.announcement_id===a.id&&x.user_id===p.user_id);
-      return `<tr><td colspan="7" style="white-space:normal;background:var(--field)"><div class="col"><div class="brandbar"><b>未讀名單（${un.length} 人）</b>${k==='live'&&un.length?`<button data-annremind="${a.id}">立即寄 Email 提醒這 ${un.length} 人</button>`:''}<span class="note">${a.remind?'自動提醒：開啟（發布滿 3 天後的平日上午寄出，每人每則只寄一次）':'自動提醒：關閉'}</span></div>
-<div class="scroll"><table><thead><tr><th>業主</th><th>Email</th><th>方案</th><th>狀態</th><th>提醒紀錄</th></tr></thead><tbody>${un.map(p=>{const m=rm(p);return `<tr><td>${esc(p.display_name||'（未填名稱）')}</td><td>${esc(p.email)}</td><td>${PLAN_NAME[p.plan]}</td><td><span class="pill warn">未讀</span></td><td>${m?tm(m.sent_at)+(m.manual?'（手動）':'（自動）'):'尚未提醒'}</td></tr>`}).join('')}${rd.map(p=>{const m=rm(p);return `<tr><td>${esc(p.display_name||'（未填名稱）')}</td><td>${esc(p.email)}</td><td>${PLAN_NAME[p.plan]}</td><td><span class="pill good">已讀</span> ${tm(rt(p))}</td><td>${m?tm(m.sent_at)+(m.manual?'（手動）':'（自動）'):'–'}</td></tr>`}).join('')||''}${el.length?'':'<tr><td colspan="5">目前沒有符合這則公告對象的使用中業主。</td></tr>'}</tbody></table></div></div></td></tr>` })():''}` }).join('')||'<tr><td colspan="7">這個分類目前沒有公告。</td></tr>'}</tbody></table></div>
-<h2>未讀總覽（依業主）</h2><p class="sub">每位使用中的業主目前還有哪些發布中的公告沒讀。</p><div class="scroll"><table><thead><tr><th>業主</th><th>Email</th><th class="n">未讀</th><th>未讀的公告</th><th>最近一次提醒</th></tr></thead><tbody>${cl.map(p=>{ const un=anns.filter(a=>annState(a)==='live'&&elig(a).includes(p)&&!annReads.some(x=>x.announcement_id===a.id&&x.user_id===p.user_id)), last=annRems.filter(x=>x.user_id===p.user_id).map(x=>x.sent_at).sort().pop(); return {p,un,last} }).sort((a,z)=>z.un.length-a.un.length).map(({p,un,last})=>`<tr><td>${esc(p.display_name||'（未填名稱）')}</td><td>${esc(p.email)}</td><td class="n">${un.length}</td><td style="white-space:normal">${un.map(a=>esc(a.title)).join('、')||'<span class="pill good">全部已讀</span>'}</td><td>${last?tm(last):'–'}</td></tr>`).join('')||'<tr><td colspan="5">目前沒有使用中的業主。</td></tr>'}</tbody></table></div>
-<p class="note">「已讀」是指業主點開過完整內容。人數只計算目前使用中、而且符合對象的業主；公開公告在登入頁被看到不會計入。</p>` };
-document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.dataset&&d.dataset.ann&&d.open) markRead(d.dataset.ann) },true);
-document.addEventListener('input',e=>{ if(e.target.closest&&e.target.closest('#annForm')) grabAnn() });
 document.addEventListener('click',e=>{ const dlg=document.getElementById('annDlg'); if(dlg&&e.target===dlg){ dlg.close(); render(); return } const t=e.target.closest('button'); if(!t) return; const d=t.dataset;
   if(d.annopen){ openAnn(); return } if(d.annclose){ dlg&&dlg.close(); render(); return }
   if(d.annall){ vis().forEach(a=>markRead(a.id)); render(); return }
-  if(t.dataset.tab==='news'||t.dataset.tab==='annc'){ annMsg=''; loadAnns().then(()=>{ if(tab==='news'||tab==='annc') render() }) }
-  if(!isAdmin()) return;
-  if(d.annact==='draft'){ saveAnn('draft'); return } if(d.annact==='cancel'){ annEdit=null; annMsg=''; render(); return }
-  if(d.annedit){ const a=anns.find(x=>x.id===d.annedit); if(a){ annEdit=Object.assign({},a); annMsg='正在編輯：'+a.title; render(); window.scrollTo(0,0) } return }
-  if(d.anncopy){ const a=anns.find(x=>x.id===d.anncopy); if(a){ annEdit={title:(a.title+'（複本）').slice(0,80),body:a.body,audience:a.audience,pinned:a.pinned,remind:a.remind,_s:'',_e:''}; annMsg='已複製內容，修改後按發布或存成草稿。'; render(); window.scrollTo(0,0) } return }
-  if(d.annset){ const [id,st]=d.annset.split('|'); setAnn(id,st); return }
-  if(d.annremind){ annMsg='寄送中…'; render(); sbc.rpc('bom_ann_remind',{target:d.annremind}).then(async({data,error})=>{ await loadAnns(); annMsg=error?'提醒信沒有寄出，請稍後再試。':'已寄出提醒信給 '+(data||0)+' 位未讀的業主。'; render() }); return }
-  if(d.annwho){ annWho=annWho===d.annwho?null:d.annwho; render(); return } });
+  if(t.dataset.tab==='news') loadAnns().then(()=>{ if(tab==='news') render() }) });
 
-/* ---- 品牌管理（僅管理員） ---- */
-function touchId(id){ dirty.add(id); setStatus('儲存中…'); clearTimeout(timer); timer=setTimeout(flush,900) }
-function makeBrand(name,from){ const id=uid('b'), src=from&&brands[from]; brands[id]=src?norm(Object.assign(plain(from),{name,sample:false})):norm(blank(name)); return id }
-V.brands=()=>{ const ids=Object.keys(brands), owners=id=>adm.access.filter(a=>a.brand_id===id).map(a=>(adm.profiles.find(p=>p.user_id===a.user_id)||{})).filter(p=>p.email);
-  return `<div class="head"><div><h2>品牌管理</h2><p class="sub">每個品牌是一套獨立的食材、配方和損益資料。先在這裡建立品牌，再到「授權管理」指派給業主。品牌名稱可以隨時直接修改。</p></div></div>
-<h2>新增品牌</h2><form id="nbForm" class="params"><label for="nbName">品牌名稱 <input type="text" id="nbName" required maxlength="60" placeholder="例如：嗑肉石鍋" style="min-width:200px"></label><label for="nbFrom">起始內容 <select id="nbFrom"><option value="">空白（從頭建立）</option>${ids.map(id=>`<option value="${id}">複製「${esc(brands[id].name)}」的資料</option>`).join('')}</select></label><button class="pri" type="submit">建立品牌</button></form>
-<h2>所有品牌</h2><div class="scroll"><table><thead><tr><th>品牌名稱（可直接修改）</th><th class="n">食材</th><th class="n">品項</th><th class="n">損益期數</th><th>對應損益分析</th><th>可使用的業主</th><th></th></tr></thead><tbody>${ids.map(id=>{ const b=brands[id], os=owners(id), k='bd:'+id; return `<tr><td><input type="text" data-bname="${id}" value="${esc(b.name)}" maxlength="60" aria-label="品牌名稱"></td><td class="n">${b.ingredients.length}</td><td class="n">${b.items.length}</td><td class="n">${(b.periods||[]).length}</td><td>${plCell(id)}</td><td style="white-space:normal">${os.map(p=>esc(p.display_name||p.email)+(p.status==='active'?'':'（'+({pending:'待開通',suspended:'停權'}[p.status]||'')+'）')).join('、')||'<span class="pill warn">尚未指派</span>'}</td><td><button data-bopen="${id}">開啟</button> <button data-bexp="${id}">匯出 Excel</button> <button class="del ${armed===k?'armed':''}" data-bdel="${id}">${armed===k?'確定刪除':'刪除'}</button></td></tr>` }).join('')||'<tr><td colspan="7">還沒有品牌。請用上方表單建立第一個。</td></tr>'}</tbody></table></div>
-<p class="note">刪除品牌前系統會自動保留一份備份。刪除後，原本被指派的業主就看不到這個品牌。業主解約需要交接資料時，按「匯出 Excel」會下載這個品牌所有頁面的完整資料。「對應損益分析」選好後，這個品牌的損益趨勢、損益兩平和用量差異會直接讀損益分析中心的月報，不用再另外導入。</p>` };
-
-/* ---- 授權管理（僅管理員） ---- */
-async function loadAdmin(){ const [p,a]=await Promise.all([sbc.from('bom_profiles').select('*').order('created_at',{ascending:false}),sbc.from('bom_brand_access').select('*')]); adm={profiles:p.data||[],access:a.data||[]} }
-V.admin=(b,c)=>{ const ORD={pending:0,active:1,suspended:2,rejected:3}, ps=adm.profiles.filter(p=>p.role!=='admin').sort((a,z)=>(ORD[a.status]||0)-(ORD[z.status]||0)), t=today(), soon=new Date(Date.now()+38*86400e3).toISOString().slice(0,10);
-  const opt=(uid,f,v,os)=>`<select data-adm="${uid}|${f}" aria-label="${f}">${os.map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select>`;
-  return `<div class="head"><div><h2>授權管理</h2><p class="sub">業主在登入頁註冊並完成 Email 驗證後會出現在這裡。請由左到右設定，最後才改狀態。</p><ol class="sub" style="padding-left:20px;margin:0"><li>選<b>方案</b>、<b>權限</b>、<b>到期日</b></li><li>勾選<b>可使用的品牌</b>；還沒有品牌就按「建立品牌並指派」</li><li>確認收款後把<b>狀態</b>改成「使用中」，系統會自動寄開通信</li><li>之後調整方案、權限或到期日會立刻生效；要通知業主請按「寄異動通知」</li><li>解約或欠費時把狀態改成「停權」，業主無法登入但資料保留，系統會寄信告知。需要交接資料，到「品牌管理」按「匯出 Excel」</li><li>不打算開通的申請改成「不開通」：不會寄信，也不會再算進待開通</li></ol></div><button data-act="admreload">重新整理名單</button></div>
-<div class="tiles"><div class="tile"><span>業主帳號</span><b>${ps.length}</b></div><div class="tile"><span>待開通</span><b>${ps.filter(p=>p.status==='pending').length}</b></div><div class="tile"><span>30 天內到期</span><b>${ps.filter(p=>p.status==='active'&&p.expires_on&&p.expires_on>=t&&p.expires_on<=soon).length}</b></div><div class="tile"><span>已到期或停權</span><b>${ps.filter(p=>p.status==='suspended'||(p.expires_on&&p.expires_on<t)).length}</b></div></div>
-<div class="scroll"><table><thead><tr><th>業主</th><th>狀態</th><th>方案</th><th>權限</th><th>到期日（留空為不限期）</th><th>可使用的品牌</th><th>備註（付款紀錄等）</th><th></th></tr></thead><tbody>${ps.map(p=>{const ex=p.expires_on&&p.expires_on<t;return `<tr><td style="white-space:normal"><b>${esc(p.display_name||'（未填名稱）')}</b><br><span class="note">${esc(p.email)}</span></td>
-<td>${opt(p.user_id,'status',p.status,[['pending','待開通'],['active','使用中'],['suspended','停權'],['rejected','不開通']])} ${ex?'<span class="pill bad">已到期</span>':''}</td>
-<td>${opt(p.user_id,'plan',p.plan,[['basic','基本版'],['pro','進階版']])}</td><td>${opt(p.user_id,'access',p.access,[['edit','可編輯'],['view','只能看']])}</td>
-<td><input type="date" data-adm="${p.user_id}|expires_on" value="${p.expires_on||''}" aria-label="到期日"></td>
-<td style="white-space:normal">${Object.keys(brands).map(id=>`<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="checkbox" data-admb="${p.user_id}|${id}" ${adm.access.some(a=>a.user_id===p.user_id&&a.brand_id===id)?'checked':''}>${esc(brands[id].name)}</label>`).join('')}${adm.access.some(a=>a.user_id===p.user_id)?'':` <span class="pill warn">尚未指派品牌</span> <button data-mkbrand="${p.user_id}">建立品牌並指派</button>`}</td>
-<td><input type="text" data-adm="${p.user_id}|note" value="${esc(p.note||'')}" placeholder="例如：10/10 已匯款年費" aria-label="備註" style="min-width:180px"></td><td>${p.status==='active'?`<button data-mail="${p.user_id}">重寄開通信</button> <button data-chg="${p.user_id}">寄異動通知</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8">還沒有業主註冊。把網站網址傳給業主，請他按「註冊新帳號」。</td></tr>'}</tbody></table></div>
-<p class="note">要發公告請到左側「系統」→「公告管理」。 <button data-tab="annc">前往公告管理</button></p>
-<h2>登入頁顯示的內容</h2><p class="sub">這裡填的內容會顯示在登入頁的「方案與費用說明」，還沒登入的人也看得到。留空的費用會顯示「請洽詢」。</p><form id="pubForm" class="col" style="max-width:640px">${[['line_url','LINE 官方帳號連結','https://lin.ee/…'],['basic_price','基本版費用','例如：每月 NT$2,500'],['pro_price','進階版費用','例如：每月 NT$3,500'],['intro','補充說明','例如：年繳享 9 折優惠']].map(f=>`<label for="pub-${f[0]}">${f[1]}</label><input type="text" id="pub-${f[0]}" value="${esc(pub&&pub[f[0]]||'')}" placeholder="${f[2]}" maxlength="200">`).join('')}<div class="brandbar"><button class="pri" type="submit">儲存登入頁內容</button><span class="status" role="status">${esc(pubMsg||(pub&&pub.updated_at?'上次儲存：'+tm(pub.updated_at):''))}</span></div></form>
-<h2>方案差異</h2><div class="scroll"><table><thead><tr><th>方案</th><th>可用功能</th></tr></thead><tbody><tr><td>基本版</td><td style="white-space:normal">食材主檔、半成品、品項配方、成本毛利、定價漲價試算、叫貨推估、版本存檔</td></tr><tr><td>進階版</td><td style="white-space:normal">基本版全部，加上套餐組合、價格紀錄、產品四象限、外送通路定價、損益趨勢、損益兩平、總部試算四頁</td></tr></tbody></table></div>
-<p class="note">「只能看」的業主可以瀏覽所有數字與使用試算，但無法修改資料。到期日當天仍可使用，隔天起自動失效。品牌由你用上方「新增品牌」建立，業主不能自行新增或刪除品牌。</p>` };
-
-/* 開通信由資料庫在狀態改成「使用中」時自動寄出；這裡只負責重寄與回報結果 */
-async function sendApproval(uidv){ const {data,error}=await sbc.rpc('bom_send_approval',{target:uidv});
-  return error?'通知信未寄出，請稍後再試':data==='sent'?'已寄出開通通知信':data==='nokey'?'通知信未寄出：寄信服務尚未設定完成':'找不到這個帳號' }
-async function approvalSent(email){ const since=new Date(Date.now()-60000).toISOString(); const {data}=await sbc.from('bom_mail_log').select('id').eq('recipient',email).eq('kind','approval').gte('at',since).limit(1); return !!(data&&data.length) }
+/* ---- 管理員：讀業主帳號數（管理畫面在 portal/clients/） ---- */
+async function loadAdmin(){ const p=await sbc.from('bom_profiles').select('user_id,role,status'); adm={profiles:p.data||[]} }
 
 /* ---- 登入與狀態畫面 ---- */
 const board=()=>ticker();
@@ -311,11 +246,10 @@ const lineBtn=t=>pub&&/^https:\/\//.test(pub.line_url||'')?`<a class="btnlink" h
 const PLANS=()=>`<div class="scroll"><table><thead><tr><th>方案</th><th>可以做什麼</th><th>費用</th></tr></thead><tbody><tr><td><b>基本版</b></td><td style="white-space:normal">食材主檔、半成品、品項配方、成本毛利、定價與漲價試算、叫貨推估、Excel 匯入匯出、版本備份</td><td style="white-space:normal">${esc(pub&&pub.basic_price||'請洽詢')}</td></tr><tr><td><b>進階版</b></td><td style="white-space:normal">基本版全部，加上套餐組合、產品四象限、外送通路定價、損益趨勢、損益兩平、總部疊價與加盟主損益試算</td><td style="white-space:normal">${esc(pub&&pub.pro_price||'請洽詢')}</td></tr></tbody></table></div>${pub&&pub.intro?`<p class="sub">${esc(pub.intro)}</p>`:''}<p class="note">流程：註冊帳號 → 完成 Email 驗證 → 聯絡我們確認方案與付款 → 開通後收到通知信即可使用。</p>`;
 function gate(){ const box=h=>`<div class="col" style="max-width:420px;margin:24px auto;width:100%"><div><h1>BOM 運算中心</h1><p class="sub">餐飲品牌的食材、配方、成本與獲利試算工具</p></div>${G==='login'||G==='pending'?board():''}${h}</div>`, msg=authMsg?`<p class="sample" role="status">${esc(authMsg)}</p>`:'';
   const faq=`<details><summary>登不進去？常見狀況與解法</summary><div class="col" style="margin-top:8px">${LOGIN_FAQ()}</div></details>`;
-  const notAdm=wantAdmin&&me?`<p class="sample"><b>這個瀏覽器目前登入的是業主帳號 ${esc(me.email)}，不是管理員。</b><br>要開通業主，請先按下面的「登出」，再用管理員帳號登入，就會直接進到授權管理。</p>`:'';
   const stepl=(a)=>`<ol class="sub" style="padding-left:20px">${a.map((x,i)=>`<li>${x}</li>`).join('')}</ol>`;
   if(G==='loading') return EMPTY('讀取中…');
   if(G==='error') return box(`<h2>連線發生問題</h2><p class="sub">${esc(authMsg||'請重新整理頁面。')}</p><div><button class="pri" data-auth="hard">重新整理</button>${me?' <button data-auth="out">登出</button>':''}</div>`);
-  if(G==='pending') return box(`${notAdm}<h2>帳號等待開通</h2><p class="sub">你的帳號（${esc(me&&me.email||'')}）已經建立，目前在等待審核。</p>${stepl(['註冊完成 ✓','Email 驗證完成 ✓','<b>等待 '+LICENSOR+' 確認付款並開通（目前在這一步）</b>','收到開通通知信後，回到這裡登入就能使用'])}<p class="note">已經收到開通信但還是看到這頁？按「重新檢查」。</p><p class="note">想自己先免費試用 14 天？到<a href="member/">會員中心</a>開始試用，不用等審核。</p><div class="brandbar"><button class="pri" data-auth="reload">重新檢查</button>${lineBtn('用 LINE 聯絡開通')}<button data-auth="out">登出</button></div><details><summary>方案與費用說明</summary><div class="col" style="margin-top:8px">${PLANS()}</div></details>`);
+  if(G==='pending') return box(`<h2>帳號等待開通</h2><p class="sub">你的帳號（${esc(me&&me.email||'')}）已經建立，目前在等待審核。</p>${stepl(['註冊完成 ✓','Email 驗證完成 ✓','<b>等待 '+LICENSOR+' 確認付款並開通（目前在這一步）</b>','收到開通通知信後，回到這裡登入就能使用'])}<p class="note">已經收到開通信但還是看到這頁？按「重新檢查」。</p><p class="note">想自己先免費試用 14 天？到<a href="member/">會員中心</a>開始試用，不用等審核。</p><div class="brandbar"><button class="pri" data-auth="reload">重新檢查</button>${lineBtn('用 LINE 聯絡開通')}<button data-auth="out">登出</button></div><details><summary>方案與費用說明</summary><div class="col" style="margin-top:8px">${PLANS()}</div></details>`);
   if(G==='blocked'&&prof&&prof.status==='rejected') return box(`<h2>帳號尚未開通</h2><p class="sub">這個帳號（${esc(me&&me.email||'')}）目前沒有開通使用。如果想了解方案，或認為這是誤會，歡迎和 ${LICENSOR} 聯絡。</p><div class="brandbar">${lineBtn()}<button data-auth="reload">重新檢查</button><button data-auth="out">登出</button></div>`);
   if(G==='blocked'){ const sus=prof&&prof.status==='suspended'; return box(`<h2>${sus?'授權已停用':'授權已到期'}</h2><p class="sub">${sus?'這個帳號的使用授權目前已停用。':'這個帳號的使用授權已於 '+esc(prof&&prof.expires_on||'')+' 到期。'}</p>${stepl(['你的資料都完整保存著，沒有被刪除','聯絡 '+LICENSOR+' 辦理'+(sus?'恢復':'續約'),'處理完成後回到這裡按「重新檢查」，就能繼續使用'])}<div class="brandbar"><button class="pri" data-auth="reload">重新檢查</button><a href="member/"><button type="button">到會員中心續訂</button></a>${lineBtn(sus?'':'用 LINE 聯絡續約')}<button data-auth="out">登出</button></div>`) }
   if(G==='recover') return box(`<h2>設定新密碼</h2><p class="sub">請輸入一組新的密碼，儲存後會直接登入。</p><form id="authForm" class="col">${pwField('auPass','新密碼','new-password',true)}<button class="pri" type="submit">儲存新密碼</button></form>${msg}`);
@@ -364,8 +298,8 @@ async function loadAll(){ try{
     if(bs.error) throw bs.error;
     brands={}; Object.keys(revs).forEach(k=>delete revs[k]); (bs.data||[]).forEach(applyRemote);
     await plLoad(); await loadVersions(); await loadAnns();
-    if(isAdmin()){ if(!adminTab){ TABS[TABS.length-1][2].push(['admin','授權管理']); adminTab=true } await loadAdmin(); try{ plEnts=(await sbc.rpc('bom_pl_entities')).data||[] }catch(x){ plEnts=[] } }
-    cur=null; if(wantBrand&&brands[wantBrand]) cur=wantBrand; wantBrand=null; pick(); if(wantAdmin&&!isAdmin()) notice='你開的是管理員專用的連結，但目前登入的是業主帳號 '+me.email+'。要進授權管理，請先登出，再用管理員帳號登入。'; if(isAdmin()) wantAdmin=false; if(!V[tab]||!allowed(tab)||((tab==='admin'||tab==='brands'||tab==='annc')&&!isAdmin())) tab='home'; G='app'; setStatus('已連線'); startWatch(); render(); loadLog().then(()=>{ if(tab==='home') render() }); loadUps().then(()=>{ if(tab==='home'||tab==='io') render() }) }
+    if(isAdmin()) await loadAdmin();
+    cur=null; if(wantBrand&&brands[wantBrand]) cur=wantBrand; wantBrand=null; pick(); if(!V[tab]||!allowed(tab)) tab='home'; G='app'; setStatus('已連線'); startWatch(); render(); loadLog().then(()=>{ if(tab==='home') render() }); loadUps().then(()=>{ if(tab==='home'||tab==='io') render() }) }
   catch(e){ G='error'; authMsg='讀取資料時發生問題，請重新整理頁面。'; render() } }
 
 function render(){ const app=G==='app', ub=$('#userbar'), sh=$('#shell'); sh.classList.toggle('bare',!app); if(!app) sh.classList.remove('open');
@@ -375,10 +309,10 @@ function render(){ const app=G==='app', ub=$('#userbar'), sh=$('#shell'); sh.cla
   renderApp();
   $('#nav').innerHTML=navHtml(); const g=NAV.find(x=>x[2].includes(tab)); $('#crumb').textContent=(g?g[1]+' › ':'')+LAB[tab]; document.title=LAB[tab]+'｜BOM 運算中心';
   if(tab!=='home'){ const p=$('#banner .params'); if(p) p.remove() }
-  { const tk=tab==='news'||tab==='annc'?'':ticker(); if(tk) $('#banner').insertAdjacentHTML('afterbegin','<div style="margin-bottom:10px">'+tk+'</div>') }
+  { const tk=tab==='news'?'':ticker(); if(tk) $('#banner').insertAdjacentHTML('afterbegin','<div style="margin-bottom:10px">'+tk+'</div>') }
   if(notice) $('#banner').insertAdjacentHTML('afterbegin','<div class="sample" role="status" style="margin-bottom:10px">'+esc(notice)+' <button data-notice="1">知道了</button></div>');
   $('#btnNew').hidden=!isAdmin(); $('#btnCopy').hidden=true;
-  if(tab==='account'||tab==='help'||tab==='news'||((tab==='brands'||tab==='admin'||tab==='annc')&&isAdmin())){ $('#main').innerHTML=V[tab](); return }
+  if(tab==='account'||tab==='help'||tab==='news'){ $('#main').innerHTML=V[tab](); return }
   if(!B()&&!isAdmin()){ $('#main').innerHTML=EMPTY('你的帳號還沒有被指派品牌。請聯絡 '+LICENSOR+'。'); return }
   if(!B()) return;
   if(!isAdmin()) document.querySelectorAll('#banner [data-del],#banner [data-unsample]').forEach(el=>el.hidden=true);
@@ -389,11 +323,7 @@ function render(){ const app=G==='app', ub=$('#userbar'), sh=$('#shell'); sh.cla
   { const d=plData[cur]; if((tab==='pl'||tab==='be')&&d&&d.periods.length){ document.querySelectorAll('#main [data-p^="periods."]').forEach(el=>el.disabled=true); document.querySelectorAll('#main [data-del^="periods."]').forEach(el=>el.hidden=true);
     const tip=$('#main .tip'), html=`<div class="board" style="margin-bottom:10px"><b>損益數字來自損益分析中心</b><span>${esc(plName(plLinks[cur]))}，共 ${d.periods.length} 個月（${esc(d.periods[0].month)}～${esc(d.periods[d.periods.length-1].month)}）。要修改或新增月份，請到<a href="${PL_URL}" target="_blank" rel="noopener">損益分析中心</a>上傳。</span></div>`; if(tip) tip.insertAdjacentHTML('afterend',html); else $('#main').insertAdjacentHTML('afterbegin',html) } } }
 
-document.addEventListener('submit',e=>{ if(e.target.id==='annForm'&&isAdmin()){ e.preventDefault(); saveAnn('published'); return }
-  if(e.target.id==='pubForm'&&isAdmin()){ e.preventDefault(); const v={}; ['line_url','basic_price','pro_price','intro'].forEach(f=>{ v[f]=(document.getElementById('pub-'+f).value||'').trim()||null });
-    if(v.line_url&&!/^https:\/\//.test(v.line_url)){ pubMsg='沒有儲存：LINE 連結要以 https:// 開頭'; return render() } v.updated_at=new Date().toISOString(); pubMsg='儲存中…'; render();
-    sbc.from('bom_public_settings').update(v).eq('id',1).select('id').then(({data,error})=>{ if(error||!data||!data.length) pubMsg='沒有儲存成功，請重新整理後再試'; else { Object.assign(pub,v); pubMsg='已儲存 ✓ '+tm(v.updated_at)+'，登入頁已更新' } render() }); return }
-  if(e.target.id==='nbForm'&&isAdmin()){ e.preventDefault(); const n=$('#nbName').value.trim(); if(!n) return; const id=makeBrand(n,$('#nbFrom').value); cur=id; selItem=selSemi=null; touchId(id); tab='home'; notice='已建立品牌「'+n+'」。下一步：到「授權管理」把它指派給業主，或直接開始建立食材。'; window.scrollTo(0,0); render(); return }
+document.addEventListener('submit',e=>{
   if(e.target.id==='authForm'){ e.preventDefault(); authSubmit() } });
 document.addEventListener('input',e=>{ const h=document.querySelector('[data-pwhint="'+e.target.id+'"]'); if(!h) return; const n=e.target.value.length; h.textContent=n>=8?'長度足夠。':'還差 '+(8-n)+' 個字。' });
 document.addEventListener('click',e=>{ if(e.target.id==='scrim') $('#shell').classList.remove('open') });
@@ -408,28 +338,11 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t
   if(a==='up'||a==='in'||a==='forgot'){ grab(); authMode=a; authMsg=''; render(); return }
   if(a==='out'){ sbc.auth.signOut(); return }
   if(a==='reload'){ G='loading'; render(); loadAll(); return }
-  if(t.dataset.act==='admreload'&&isAdmin()){ loadAdmin().then(render) }
-  if(t.dataset.chg&&isAdmin()){ setStatus('寄送中…'); sbc.rpc('bom_send_change',{target:t.dataset.chg}).then(({data,error})=>setStatus(error?'通知信未寄出，請稍後再試':data==='sent'?'已寄出異動通知信':'通知信未寄出')) }
-  if(t.dataset.mkbrand&&isAdmin()){ const p=adm.profiles.find(x=>x.user_id===t.dataset.mkbrand); if(!p) return; const id=makeBrand((p.display_name||p.email.split('@')[0]).slice(0,60)); setStatus('建立中…');
-    saveBrand(id).then(()=>sbc.from('bom_brand_access').insert({user_id:p.user_id,brand_id:id})).then(r=>{ setStatus(r&&r.error?'品牌已建立，但指派失敗，請手動勾選':'已建立品牌並指派'); notice='已建立品牌「'+brands[id].name+'」並指派給 '+(p.display_name||p.email)+'。品牌名稱可以到「品牌管理」修改。'; return loadAdmin() }).then(render).catch(()=>{ setStatus('建立失敗，請重新整理後再試') }); return }
-  if(t.dataset.bexp&&brands[t.dataset.bexp]&&isAdmin()){ cur=t.dataset.bexp; selItem=selSemi=null; exportXlsx(); return }
-  if(t.dataset.bopen&&brands[t.dataset.bopen]){ cur=t.dataset.bopen; selItem=selSemi=null; tab='home'; window.scrollTo(0,0); render(); return }
-  if(t.dataset.bdel&&isAdmin()){ const id=t.dataset.bdel, k='bd:'+id; if(armed!==k){ armed=k; render(); return } armed=null; delete brands[id]; dirty.delete(id); if(cur===id){ cur=null; pick() } siteDeleteBrand(id); loadAdmin().then(render); render(); return }
-  if(t.dataset.mail&&isAdmin()){ setStatus('寄送中…'); sendApproval(t.dataset.mail).then(setStatus) } });
-document.addEventListener('change',async e=>{ const el=e.target; if(!isAdmin()) return;
-  if(el.dataset.pub){ const f=el.dataset.pub, v=el.value.trim(); if(f==='line_url'&&v&&!/^https:\/\//.test(v)){ setStatus('LINE 連結要以 https:// 開頭'); return } const {error}=await sbc.from('bom_public_settings').update({[f]:v||null,updated_at:new Date().toISOString()}).eq('id',1); if(!error) pub[f]=v||null; setStatus(error?'更新失敗':'登入頁內容已更新'); return }
-  if(el.dataset.bname){ const id=el.dataset.bname, n=el.value.trim(); if(!brands[id]) return; if(!n){ el.value=brands[id].name; return } brands[id].name=n; touchId(id); render(); return }
-  if(el.dataset.adm){ const [uidv,f]=el.dataset.adm.split('|'), was=adm.profiles.find(p=>p.user_id===uidv)||{}; const {error}=await sbc.from('bom_profiles').update({[f]:el.value===''?null:el.value}).eq('user_id',uidv); let m=error?'更新失敗':'授權已更新';
-    if(!error&&f==='status'&&el.value==='rejected') m='已設為不開通，不會寄信給對方。之後想開通，改成「使用中」即可。';
-    if(!error&&f==='status'&&el.value==='suspended'&&was.status==='active') m='已停權，系統已寄信告知 '+was.email+'。資料仍完整保留，改回「使用中」即可恢復。';
-    if(!error&&f==='status'&&el.value==='active'&&!adm.access.some(a=>a.user_id===uidv)) notice='注意：'+(was.display_name||was.email)+' 已開通，但還沒有指派任何品牌，他登入後會看不到資料。請在「可使用的品牌」勾選，或按「建立品牌並指派」。';
-    if(!error&&f==='status'&&el.value==='active'&&was.status!=='active'&&was.email) m=(await approvalSent(was.email))?'已開通，並已自動寄出開通通知信給 '+was.email:'已開通。通知信未寄出：寄信服務尚未設定完成，設定後可按「重寄開通信」';
-    setStatus(m); await loadAdmin(); render() }
-  else if(el.dataset.admb){ const [uidv,bid]=el.dataset.admb.split('|'); const r=el.checked?await sbc.from('bom_brand_access').insert({user_id:uidv,brand_id:bid}):await sbc.from('bom_brand_access').delete().eq('user_id',uidv).eq('brand_id',bid); setStatus(r.error?'更新失敗':'品牌權限已更新'); await loadAdmin(); render() } });
+});
 
 /* ---- 與損益分析中心串接：對應的品牌直接讀損益中心的月報（不存進品牌資料，品牌裡原本手動複製的那份保留不動） ---- */
 const PL_URL='https://marvintien90-jpg.github.io/pl-center/';
-let plLinks={}, plData={}, ownP={}, plEnts=null;
+let plLinks={}, plData={}, ownP={};
 function plConv(x){ const [y,m]=x.month.split('-'); return {label:(+m)+'月',period:`${y} 年 ${+m} 月`,source:'損益分析中心'+(x.source?'（'+x.source+'）':''),month:x.month,revenue:x.revenue||[],purchases:x.purchases||[],expenses:x.expenses||[]} }
 function plApply(id){ const b=brands[id], d=plData[id]; if(!b) return; if(!d||!d.periods.length){ if(ownP[id]!==undefined){ b.periods=ownP[id]; delete ownP[id] } return }
   if(ownP[id]===undefined) ownP[id]=b.periods; b.periods=d.periods.map(plConv) }
@@ -438,17 +351,6 @@ function plain(id){ const c=JSON.parse(JSON.stringify(brands[id])); if(ownP[id]!
 async function plLoad(){ const r=await sbc.from('bom_pl_link').select('*'); plLinks={}; (r.data||[]).forEach(l=>plLinks[l.brand_id]=l);
   await Promise.all(Object.keys(brands).map(async id=>{ if(!plLinks[id]){ delete plData[id]; plApply(id); return } const x=await sbc.rpc('bom_pl_periods',{b:id}); plData[id]=x.error||!x.data?null:x.data; plApply(id) })) }
 const plName=l=>l?[l.client_name,l.brand_name,l.store_name||'所有分店合計'].join('／'):'';
-const plKey=e=>JSON.stringify([e.client,e.brand,e.store??null]);
-function plCell(id){ const l=plLinks[id], cur=l?plKey({client:l.client_name,brand:l.brand_name,store:l.store_name}):'', ents=plEnts||[], opts=[], seen=new Set();
-  ents.forEach(e=>{ const bk=plKey({client:e.client,brand:e.brand,store:null}); if(!seen.has(bk)&&ents.filter(x=>x.client===e.client&&x.brand===e.brand).length>1){ seen.add(bk); opts.push([bk,e.client+'／'+e.brand+'／所有分店合計']) } opts.push([plKey(e),e.client+'／'+e.brand+'／'+(e.store||'（未分店）')+'（'+e.months+' 個月）']) });
-  if(cur&&!opts.some(o=>o[0]===cur)) opts.push([cur,plName(l)+'（損益中心找不到）']);
-  return `<select data-plink="${id}" aria-label="對應損益分析"><option value="">不對應</option>${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?'selected':''}>${esc(o[1])}</option>`).join('')}</select>` }
-document.addEventListener('change',async e=>{ const el=e.target; if(!el.dataset||!el.dataset.plink||!isAdmin()) return; const id=el.dataset.plink; setStatus('更新對應中…');
-  let r; if(!el.value) r=await sbc.from('bom_pl_link').delete().eq('brand_id',id);
-  else { const [c,bn,s]=JSON.parse(el.value); r=await sbc.from('bom_pl_link').upsert({brand_id:id,client_name:c,brand_name:bn,store_name:s,updated_at:new Date().toISOString()}) }
-  if(r.error){ setStatus('對應失敗，請重新整理後再試'); return }
-  await plLoad(); setStatus(el.value?'已對應，損益頁會改讀損益分析中心的數字':'已取消對應'); render() });
-
 /* ---- 庫存與進貨：供應商、進貨登記、盤點（存在獨立資料表，不放進品牌那一大包，多人同時盤點也不會互蓋） ---- */
 let inv={brand:null,loading:false,err:'',supp:[],rcv:[],cnt:[],lines:{},waste:[],sales:[],pos:[]}, invMsg='', supF=null, rcvF=null, rcvOpen=null, rcvDiff=null, rcvMon='', cntSel=null, cntNew=null, cntQ='', cntCat='', cntTodo=false, cntQT=null;
 const IVS={supF:()=>supF,rcvF:()=>rcvF,cntNew:()=>cntNew};
@@ -957,7 +859,9 @@ let wantBrand=null;
 function siteHashNav(){ if(G!=='app') return; const h=location.hash.slice(1).split('&')[0]||'home'; if(h===tab||!LAB[h]) return;
   if(h!=='home'&&!document.querySelector('#nav [data-tab="'+h+'"]')) return; tab=h; armed=null; render(); window.scrollTo(0,0) }
 window.addEventListener('popstate',siteHashNav); window.addEventListener('hashchange',siteHashNav);
-async function siteBoot(){ const h0=location.hash.slice(1), hm=h0.match(/^(\w+)&b=(.+)$/), h=hm?hm[1]:h0; if(hm) wantBrand=decodeURIComponent(hm[2]); tab=LAB[h]?h:'home'; wantAdmin=h==='admin';
+/* 品牌、帳號、公告的管理已搬到 portal/clients/；舊連結（含通知信裡的 #admin）自動轉過去 */
+const MOVED={admin:'list',brands:'brands',annc:'annc'};
+async function siteBoot(){ const h0=location.hash.slice(1); if(MOVED[h0]){ location.replace('portal/clients/#'+MOVED[h0]); return } const hm=h0.match(/^(\w+)&b=(.+)$/), h=hm?hm[1]:h0; if(hm) wantBrand=decodeURIComponent(hm[2]); tab=LAB[h]?h:'home'; 
   if(/error_code=|error=access_denied/.test(h)){ authMsg='這個連結已經過期或已經用過。請在下面重新操作一次（忘記密碼或重寄驗證信），再點最新那封信裡的連結。'; try{history.replaceState(null,'',location.pathname)}catch(x){} }
   if(!window.supabase){ G='error'; authMsg='無法載入登入元件，請檢查網路後重新整理。'; return render() }
   sbc=window.supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -966,7 +870,7 @@ async function siteBoot(){ const h0=location.hash.slice(1), hm=h0.match(/^(\w+)&
   dl={save:async({filename,data})=>{ const u=URL.createObjectURL(new Blob([data])), a=document.createElement('a'); a.href=u; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000) }};
   sbc.auth.onAuthStateChange((ev,s)=>{ setTimeout(()=>{
     if(ev==='PASSWORD_RECOVERY'){ me=s&&s.user; G='recover'; authMsg=''; render(); return }
-    if(ev==='SIGNED_OUT'){ if(wantAdmin) tab='admin'; me=null; prof=null; brands={}; versions=[]; notice=''; logRows=null; ups=null; plLinks={}; plData={}; Object.keys(ownP).forEach(k=>delete ownP[k]); inv={brand:null,loading:false,err:'',supp:[],rcv:[],cnt:[],lines:{},waste:[],sales:[],pos:[]}; wsF=null; slF=null; slOpen=null; poF=null; poPick={}; poMsg=null; cntSel=null; rcvF=null; supF=null; cntNew=null; rcvDiff=null; invMsg=''; imp=null; upMsg=''; annRead=new Set(); annReads=[]; annEdit=null; setTimeout(()=>loadAnns().then(render),0); cur=null; G='login'; authMode='in'; render(); return }
+    if(ev==='SIGNED_OUT'){ me=null; prof=null; brands={}; versions=[]; notice=''; logRows=null; ups=null; plLinks={}; plData={}; Object.keys(ownP).forEach(k=>delete ownP[k]); inv={brand:null,loading:false,err:'',supp:[],rcv:[],cnt:[],lines:{},waste:[],sales:[],pos:[]}; wsF=null; slF=null; slOpen=null; poF=null; poPick={}; poMsg=null; cntSel=null; rcvF=null; supF=null; cntNew=null; rcvDiff=null; invMsg=''; imp=null; upMsg=''; annRead=new Set(); annReads=[]; setTimeout(()=>loadAnns().then(render),0); cur=null; G='login'; authMode='in'; render(); return }
     if(ev==='SIGNED_IN'&&s&&G!=='recover'&&(!me||me.id!==s.user.id)){ me=s.user; G='loading'; render(); loadAll() } },0) });
   const {data}=await sbc.auth.getSession();
   if(data&&data.session){ if(!me){ me=data.session.user; G='loading'; render(); loadAll() } } else if(G==='loading'){ G='login'; render() } }
